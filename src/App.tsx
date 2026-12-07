@@ -18,7 +18,7 @@ export function App() {
   return (
     <div key={location.pathname} className="route-transition"><Routes>
       <Route path="/" element={user ? <Navigate to="/app/home" replace /> : <LandingPage />} />
-      <Route path="/login" element={user ? <Navigate to="/app/home" replace /> : <LoginPage />} />
+      <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={user ? <Navigate to="/app/home" replace /> : <SignupPage />} />
       <Route path="/activate" element={user ? <Navigate to="/app/home" replace /> : <ActivateAccountPage />} />
       <Route path="/app" element={<ProtectedWorkspace />}>
