@@ -6,7 +6,7 @@ import type { Role } from "../types";
 import { Celebration } from "../components/Celebration";
 import { EduCoreLogoMark } from "../components/EduCoreLogo";
 
-type SignupStep = "role" | "accountType" | "features" | "account";
+type SignupStep = "role" | "accountType" | "subject" | "features" | "account";
 
 const roleChoices: { id: Role; title: string; description: string; icon: string }[] = [
   { id: "teacher", title: "مدرس", description: "إدارة مجموعات وشرح ومتابعة", icon: "co_present" },
@@ -69,7 +69,7 @@ const featureChoices: Record<Role, { id: string; title: string; description: str
 };
 
 const stepTitles: Record<SignupStep, string> = {
-  role: "اختيار الدور", accountType: "نوع المساحة", features: "المميزات", account: "بيانات الحساب",
+  role: "اختيار الدور", accountType: "نوع المساحة", subject: "المادة", features: "المميزات", account: "بيانات الحساب",
 };
 
 function InvitationSignup() {
@@ -118,6 +118,7 @@ export function SignupPage() {
   const [features, setFeatures] = useState<string[]>([]);
   const [fullName, setFullName] = useState("");
   const [centerName, setCenterName] = useState("");
+  const [subject, setSubject] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -130,13 +131,15 @@ export function SignupPage() {
 
   const activeRole = role || "student";
   const currentFeatures = featureChoices[activeRole];
-  const stepOrder: SignupStep[] = ["role", "accountType", "features", "account"];
+  const isIndependentTeacher = role === "teacher" && accountType === "independent_teacher";
+  const stepOrder: SignupStep[] = ["role", "accountType", ...(isIndependentTeacher ? ["subject" as const] : []), "features", "account"];
   const stepIndex = stepOrder.indexOf(step);
 
   const next = () => {
     setError("");
     if (step === "role" && !role) { setError("اختار الدور اللي هتستخدم EduCore من خلاله."); return; }
     if (step === "accountType" && !accountType) { setError("اختار نوع المساحة المناسب لك."); return; }
+    if (step === "subject" && !subject.trim()) { setError("اكتب المادة اللي هتدرسها في مساحتك المستقلة."); return; }
     if (step === "features" && features.length === 0) { setError("اختار ميزة واحدة على الأقل عشان نجهز مساحتك."); return; }
     setStep(stepOrder[Math.min(stepIndex + 1, stepOrder.length - 1)]);
   };
@@ -154,9 +157,10 @@ export function SignupPage() {
     event.preventDefault();
     setError("");
     if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
-    const finalRole: Role = role === "teacher" && accountType === "independent_teacher" ? "solo" : activeRole;
+    const finalRole: Role = isIndependentTeacher ? "solo" : activeRole;
     registrationInProgress.current = true;
-    registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features, role === "admin" ? centerName.trim() : undefined);
+    const tenantName = role === "admin" || accountType === "center_teacher" ? centerName.trim() : undefined;
+    registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features, tenantName, subject.trim() || undefined);
     setCelebrating(true);
     const celebrationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 2200 : 2600;
     window.setTimeout(() => navigate("/app/home"), celebrationTime);
@@ -175,18 +179,20 @@ export function SignupPage() {
       <section className="login-panel signup-panel">
         {useApiAuthentication ? <InvitationSignup /> : <>
           <div className="signup-stepper" aria-label="خطوات إنشاء الحساب">{stepOrder.map((item, index) => <div className={"signup-step-marker" + (index === stepIndex ? " active" : "") + (index < stepIndex ? " complete" : "")} key={item}><span>{index + 1}</span><small>{stepTitles[item]}</small></div>)}</div>
-          <div className="login-heading signup-heading"><span className="eyebrow">الخطوة {stepIndex + 1} من {stepOrder.length}</span><h2>{step === "role" ? "هتستخدم EduCore بصفتك إيه؟" : step === "accountType" ? `إعداد مساحة ${activeRoleLabel}` : step === "features" ? "إيه اللي محتاجه في مساحتك؟" : "بيانات حسابك"}</h2><p>{step === "role" ? "اختار الدور الأقرب لاستخدامك." : step === "accountType" ? "اختار نوع العمل أو الدراسة عشان نخصص المساحة." : step === "features" ? "اختار ميزة واحدة أو أكتر. تقدر تغير اختياراتك بعدين." : "آخر خطوة، وبعدها تقدر تدخل لمساحتك."}</p></div>
+          <div className="login-heading signup-heading"><span className="eyebrow">الخطوة {stepIndex + 1} من {stepOrder.length}</span><h2>{step === "role" ? "هتستخدم EduCore بصفتك إيه؟" : step === "accountType" ? `إعداد مساحة ${activeRoleLabel}` : step === "subject" ? "هتدرّس مادة إيه؟" : step === "features" ? "إيه اللي محتاجه في مساحتك؟" : "بيانات حسابك"}</h2><p>{step === "role" ? "اختار الدور الأقرب لاستخدامك." : step === "accountType" ? "اختار نوع العمل أو الدراسة عشان نخصص المساحة." : step === "subject" ? "المادة دي هتكون تخصصك في مساحتك المستقلة." : step === "features" ? "اختار ميزة واحدة أو أكتر. تقدر تغير اختياراتك بعدين." : "آخر خطوة، وبعدها تقدر تدخل لمساحتك."}</p></div>
 
           <div className="signup-step-content" key={step}>
-          {step === "role" && <div className="signup-choice-list">{roleChoices.map((item) => <button type="button" className={"signup-choice" + (role === item.id ? " selected" : "")} onClick={() => { setRole(item.id); setAccountType(""); setFeatures([]); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
+          {step === "role" && <div className="signup-choice-list">{roleChoices.map((item) => <button type="button" className={"signup-choice" + (role === item.id ? " selected" : "")} onClick={() => { setRole(item.id); setAccountType(""); setSubject(""); setFeatures([]); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
 
-          {step === "accountType" && <div className="signup-choice-list">{accountTypes[activeRole].map((item) => <button type="button" className={"signup-choice" + (accountType === item.id ? " selected" : "")} onClick={() => { setAccountType(item.id); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
+          {step === "accountType" && <div className="signup-choice-list">{accountTypes[activeRole].map((item) => <button type="button" className={"signup-choice" + (accountType === item.id ? " selected" : "")} onClick={() => { setAccountType(item.id); if (item.id !== "independent_teacher") setSubject(""); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
+
+          {step === "subject" && <div className="signup-subject-step"><label className="field-label">مادتك الأساسية<input className="input" value={subject} onChange={(event) => { setSubject(event.target.value); setError(""); }} placeholder="مثال: الرياضيات أو اللغة العربية" autoComplete="off" required /></label><div className="helper-note"><span className="ms" aria-hidden="true">school</span> هتظهر المادة دي في مساحتك المستقلة بدل بيانات السنتر.</div></div>}
 
           {step === "features" && <div className="signup-feature-list">{currentFeatures.map((item) => { const selected = features.includes(item.id); return <button type="button" className={"signup-feature" + (selected ? " selected" : "")} onClick={() => toggleFeature(item.id)} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-check ms" aria-hidden="true">{selected ? "check_box" : "check_box_outline_blank"}</span></button>; })}</div>}
 
           {step === "account" && <form id="signup-final-form" className="signup-form" onSubmit={createAccount}>
             <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required autoComplete="name" /></label>
-            {role === "admin" && <label className="field-label">اسم المركز التعليمي<input className="input" value={centerName} onChange={(event) => setCenterName(event.target.value)} required placeholder="مثال: سنتر الفاتح التعليمي" /></label>}
+            {(role === "admin" || accountType === "center_teacher") && <label className="field-label">اسم السنتر التعليمي<input className="input" value={centerName} onChange={(event) => setCenterName(event.target.value)} required placeholder="اكتب اسم السنتر اللي بتدرّس فيه" /></label>}
             <label className="field-label">البريد الإلكتروني<input className="input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
             <label className="field-label">كلمة المرور<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
             <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>

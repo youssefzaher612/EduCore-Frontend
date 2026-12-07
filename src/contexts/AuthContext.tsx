@@ -11,7 +11,7 @@ type AuthContextValue = {
   user: User | null;
   loginPreview: (role: Role) => void;
   loginManagedPreview: (username: string, password: string) => Promise<void>;
-  registerPreview: (fullName: string, email: string, role: Role, accountType: string, preferences: string[], tenantName?: string) => void;
+  registerPreview: (fullName: string, email: string, role: Role, accountType: string, preferences: string[], tenantName?: string, subject?: string) => void;
   loginApi: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   loading: boolean;
@@ -22,7 +22,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 const demoProfiles: Record<Role, Omit<User, "role" | "roleLabel">> = {
   admin: { id: "demo-owner", name: "أ/ يوسف عبد المنعم", email: "teacher@educore.local", tenantName: "سنتر الفاتح التعليمي" },
-  teacher: { id: "demo-teacher", name: "أ/ سامح نصر", email: "chem@educore.local", subject: "كيمياء" },
+  teacher: { id: "demo-teacher", name: "أ/ سامح نصر", email: "chem@educore.local", subject: "كيمياء", tenantName: "سنتر الفاتح الإسلامي" },
   student: { id: "demo-student", name: "يوسف أحمد عبد الرحمن", email: "student@educore.local" },
   secretary: { id: "demo-secretary", name: "أ/ منى ناصر", email: "secretary@educore.local" },
   solo: { id: "demo-solo", name: "أ/ هشام عادل", email: "solo@educore.local", subject: "رياضيات" },
@@ -92,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         accountType: account.role === "student" ? "center_student" : "center_secretary",
       });
     },
-    registerPreview: (fullName, email, role, accountType, preferences, tenantName) => setUser({
+    registerPreview: (fullName, email, role, accountType, preferences, tenantName, subject) => setUser({
       id: `preview-${crypto.randomUUID()}`,
       name: fullName,
       email,
@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       accountType,
       preferences,
       tenantName: tenantName || null,
-      ...(role === "teacher" || role === "solo" ? { subject: "" } : {}),
+      ...(role === "teacher" || role === "solo" ? { subject: subject?.trim() || undefined } : {}),
     }),
     loginApi: async (email, password) => {
       setError(null);

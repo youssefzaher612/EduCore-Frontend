@@ -7,6 +7,7 @@ import { activationUrl, createManagedPreviewAccount, listManagedPreviewAccounts,
 export function ManagedAccountsPage({ ownerId, accountRole }: { ownerId: string; accountRole: "student" | "secretary" }) {
   const { user } = useAuth();
   const isStudent = accountRole === "student";
+  const selectableGroups = user?.role === "solo" ? [] : demoGroups;
   const [fullName, setFullName] = useState("");
   const [groupName, setGroupName] = useState("");
   const [accounts, setAccounts] = useState<ManagedPreviewAccount[]>(() => listManagedPreviewAccounts(ownerId, accountRole));
@@ -41,7 +42,7 @@ export function ManagedAccountsPage({ ownerId, accountRole }: { ownerId: string;
         <div className="tool-heading"><span className="tool-glyph ms" aria-hidden="true">{isStudent ? "person_add" : "support_agent"}</span><div><h2>{isStudent ? "بيانات الطالب" : "بيانات السكرتيرة"}</h2><p className="muted">اسم المستخدم بيتولد تلقائيًا وينتهي باسم الجهة.</p></div></div>
         <form className="stack-form" onSubmit={createAccount}>
           <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required /></label>
-          {isStudent && <label className="field-label">المجموعة<select className="input" value={groupName} onChange={(event) => setGroupName(event.target.value)}><option value="">اختار مجموعة (اختياري)</option>{demoGroups.map((group) => <option key={group.name} value={group.name}>{group.name}</option>)}</select></label>}
+          {isStudent && <label className="field-label">المجموعة<select className="input" value={groupName} onChange={(event) => setGroupName(event.target.value)}><option value="">{user?.role === "solo" ? "أضف مجموعة لمادتك أولًا" : "اختار مجموعة (اختياري)"}</option>{selectableGroups.map((group) => <option key={group.name} value={group.name}>{group.name}</option>)}</select></label>}
           <button className="button primary" type="submit">{isStudent ? "إضافة الطالب" : "إضافة السكرتيرة"}<span className="ms" aria-hidden="true">arrow_back</span></button>
         </form>
         <p className="signup-preview-note">حساب معاينة مرتبط بحسابك على نفس الجهاز. ربطه بباك إند يحتاج endpoint لإنشاء عضوية الطالب أو السكرتيرة.</p>

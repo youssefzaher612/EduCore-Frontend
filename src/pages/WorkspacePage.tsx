@@ -13,8 +13,8 @@ export function WorkspacePage() {
   const allowed = navigation[user.role].some((item) => item.id === page);
   if (!allowed) return <Navigate to="/app/" replace />;
   if (page === "home") return <DashboardPage />;
-  if (page === "ai") return <AIAssistantPage role={user.role} userId={user.id} />;
+  if (page === "ai") return <AIAssistantPage role={user.role} userId={user.id} subject={user.subject} />;
   if (page === "students" && (user.role === "teacher" || user.role === "solo")) return <ManagedAccountsPage ownerId={user.id} accountRole="student" />;
   if (page === "staff" && (user.role === "teacher" || user.role === "admin")) return <ManagedAccountsPage ownerId={user.id} accountRole="secretary" />;
-  return <RoleWorkspacePage role={user.role} page={page} />;
+  return <RoleWorkspacePage role={user.role} page={page} subject={user.subject} />;
 }

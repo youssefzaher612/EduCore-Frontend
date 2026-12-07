@@ -11,11 +11,14 @@ export function AppShell() {
   if (!user) return null;
   const items = navigation[user.role];
   const today = new Intl.DateTimeFormat("ar-EG", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+  const spaceName = user.role === "solo"
+    ? user.subject ? `مدرس مستقل · ${user.subject}` : "مدرس مستقل"
+    : user.tenantName || "سنتر الفاتح التعليمي";
 
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><LogoMark /><div><b>EduCore</b><span>{user.tenantName || "سنتر الفاتح التعليمي"}</span></div></div>
+        <div className="brand"><LogoMark /><div><b>EduCore</b><span>{spaceName}</span></div></div>
         <div className="role-pill">{user.roleLabel}</div>
         <nav className="side-nav" aria-label="القائمة الرئيسية">
           {items.map((item) => (
