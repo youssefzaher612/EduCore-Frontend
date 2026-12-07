@@ -157,7 +157,7 @@ export function SignupPage() {
     registrationInProgress.current = true;
     registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features, role === "admin" ? centerName.trim() : undefined);
     setCelebrating(true);
-    const celebrationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 180 : 1550;
+    const celebrationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 2200 : 2600;
     window.setTimeout(() => navigate("/app/home"), celebrationTime);
   };
 

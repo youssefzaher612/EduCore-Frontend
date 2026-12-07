@@ -30,7 +30,7 @@ export function ActivateAccountPage() {
 
   const loginUrl = `/login?mode=managed&username=${encodeURIComponent(username.trim())}`;
   return <div className="login-layout">
-    {activated && <Celebration />}
+    {activated && <Celebration impact message="حسابك اتفعل!" />}
     <section className="login-story">
       <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
       <div className="story-copy"><span className="eyebrow">حسابك التعليمي</span><h1>فعّل حسابك<br />وابدأ من هنا.</h1><p>استخدم اسم المستخدم اللي استلمته من المدرس، واختار كلمة مرور لحسابك.</p></div>

@@ -17,7 +17,7 @@ function CinematicIntro() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (!visible) return;
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 280 : 1320;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1050 : 1550;
     const timer = window.setTimeout(() => setVisible(false), duration);
     return () => window.clearTimeout(timer);
   }, [visible]);

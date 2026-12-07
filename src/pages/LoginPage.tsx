@@ -25,7 +25,7 @@ export function LoginPage() {
   }, [user, navigate]);
   const celebrateAndNavigate = () => {
     setCelebrating(true);
-    window.setTimeout(() => navigate("/app/home"), 1050);
+    window.setTimeout(() => navigate("/app/home"), 2500);
   };
   const login = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -44,7 +44,7 @@ export function LoginPage() {
   const loginPreviewRole = (role: Role) => { loginInProgress.current = true; setSelected(role); loginPreview(role); celebrateAndNavigate(); };
   return (
     <div className="login-layout">
-      {celebrating && <Celebration />}
+      {celebrating && <Celebration impact message={`أهلًا ${user?.name || "بيك"}`} />}
       <section className="login-story">
         <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
         <div className="story-copy"><span className="eyebrow">منصة تعليمية متكاملة</span><h1>مساحة واحدة<br />للتعليم اللي يفرق.</h1><p>نظّم يومك الدراسي، تابع تقدمك، وخلي المذاكرة أقرب للفهم.</p></div>

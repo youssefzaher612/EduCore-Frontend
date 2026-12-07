@@ -45,6 +45,17 @@ button:disabled { cursor:not-allowed; }
   .intro-logo { animation:intro-soft-show .24s ease-out both;animation-duration:.24s!important;filter:none; }
   .intro-wordmark,.intro-caption { animation:intro-soft-show .22s .03s ease-out both;animation-duration:.22s!important;transform:none; }
   .intro-progress i { animation-duration:.18s!important; }
+  .route-transition { animation:route-swipe-in .68s cubic-bezier(.2,.75,.25,1) both;animation-duration:.68s!important; }
+  .celebration-impact { animation:signup-impact 2.45s cubic-bezier(.18,.76,.22,1) both;animation-duration:2.45s!important; }
+  .celebration-impact::after { animation-duration:2.1s!important; }
+  .celebration-impact .celebration-glow { animation-duration:1.7s!important; }
+  .celebration-impact .celebration-ring-one { animation-duration:1.2s!important; }
+  .celebration-impact .celebration-ring-two { animation-duration:1.45s!important; }
+  .celebration-impact .celebration-ring-three { animation-duration:1.7s!important; }
+  .celebration-impact .celebration-flash { animation-duration:1.05s!important; }
+  .celebration-impact .celebration-badge { animation-duration:.9s!important; }
+  .celebration-impact .celebration-message { animation-duration:.7s!important; }
+  .celebration-impact .confetti-piece { animation-duration:var(--confetti-duration)!important; }
   button:not(:disabled),a.button,[role="button"],.nav-link,.text-button,.ai-tab,.chat-history-item,.answer-option,.signup-choice,.signup-feature,.profile-choice,.role-chips span,.public-feature,.stat-card,.source-drop,.upload-zone { transition-duration:.12s!important; }
   button:not(:disabled):hover,a.button:hover,[role="button"]:hover { translate:0 0!important;scale:1!important;filter:brightness(1.04); }
   button:not(:disabled):active,a.button:active,[role="button"]:active { translate:0 0!important;scale:.99!important; }
