@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import { AppShell } from "./components/AppShell";
@@ -12,10 +13,34 @@ function ProtectedWorkspace() {
   return user ? <AppShell /> : <Navigate to="/login" replace />;
 }
 
+function CinematicIntro() {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (!visible) return;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 280 : 1320;
+    const timer = window.setTimeout(() => setVisible(false), duration);
+    return () => window.clearTimeout(timer);
+  }, [visible]);
+  if (!visible) return null;
+  return <div className="cinematic-intro" role="status" aria-label="جاري فتح EduCore">
+    <span className="intro-grid" />
+    <span className="intro-beam" />
+    <div className="intro-lockup">
+      <span className="intro-orbit intro-orbit-one" /><span className="intro-orbit intro-orbit-two" />
+      <span className="intro-spark intro-spark-one" /><span className="intro-spark intro-spark-two" /><span className="intro-spark intro-spark-three" />
+      <span className="logo-mark intro-logo">E</span>
+      <span className="intro-wordmark"><b>EduCore</b><small>التعليم أوضح</small></span>
+    </div>
+    <span className="intro-caption">بنجهّز مساحتك التعليمية</span>
+    <span className="intro-progress"><i /></span>
+  </div>;
+}
+
 export function App() {
   const { user } = useAuth();
   const location = useLocation();
-  return (
+  return <>
+    <CinematicIntro />
     <div key={location.pathname} className="route-transition"><Routes>
       <Route path="/" element={user ? <Navigate to="/app/home" replace /> : <LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
@@ -27,5 +52,5 @@ export function App() {
       </Route>
       <Route path="*" element={<Navigate to={user ? "/app/home" : "/login"} replace />} />
     </Routes></div>
-  );
+  </>;
 }

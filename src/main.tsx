@@ -8,6 +8,7 @@ import "./styles/global.css";
 import "./styles/pages.css";
 import "./styles/ai.css";
 import "./styles/public.css";
+import "./styles/interactions.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
