@@ -9,7 +9,7 @@ export function DashboardPage() {
   const student = user.role === "student";
   const teacher = user.role === "teacher" || user.role === "solo";
   const secretary = user.role === "secretary";
-  const title = student ? "أهلًا يا يوسف 👋" : secretary ? "صباح الخير يا أ/ منى" : teacher ? "صباح الخير يا أ/ سامح" : "صباح الخير يا أ/ يوسف";
+  const title = student ? `أهلًا يا ${user.name} 👋` : `صباح الخير يا ${user.name}`;
   const description = student ? "جاهز تكمل مذاكرتك؟ آخر نشاط لك كان في الكيمياء." : secretary ? "تابعي تحصيل اليوم ومجموعات السنتر ورسائل أولياء الأمور." : teacher ? "نظرة سريعة على مجموعاتك ومحتواك لهذا الأسبوع." : "نظرة إشرافية على المدرسين والمجموعات والتحصيل.";
   const stats = student
     ? [["مجموعاتي", "٣", "مواد دراسية", "groups"], ["اختبارات قادمة", "٢", "هذا الأسبوع", "quiz"], ["إنجاز المذاكرة", "٧٢٪", "من خطتك", "trending_up"], ["مذكرات جديدة", "٤", "بانتظارك", "menu_book"]]

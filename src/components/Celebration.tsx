@@ -10,9 +10,10 @@ const confetti = Array.from({ length: 42 }, (_, index) => ({
   color: `var(--confetti-${index % 5 + 1})`,
 }));
 
-export function Celebration() {
-  return <div className="celebration-overlay" aria-hidden="true">
+export function Celebration({ message, impact = false }: { message?: string; impact?: boolean }) {
+  return <div className={"celebration-overlay" + (impact ? " celebration-impact" : "")} aria-hidden="true">
     <span className="celebration-glow" />
+    {impact && <><span className="celebration-ring celebration-ring-one" /><span className="celebration-ring celebration-ring-two" /><span className="celebration-flash" /></>}
     {confetti.map((piece) => <i key={piece.id} className="confetti-piece" style={{
       "--confetti-x": piece.x,
       "--confetti-drift": piece.drift,
@@ -22,6 +23,7 @@ export function Celebration() {
       "--confetti-color": piece.color,
     } as CSSProperties} />)}
     <span className="celebration-badge ms">check</span>
+    {message && <span className="celebration-message"><b>{message}</b><small>مساحتك جاهزة — يلا نبدأ</small></span>}
     <span className="sr-only">تم تسجيل الدخول بنجاح</span>
   </div>;
 }

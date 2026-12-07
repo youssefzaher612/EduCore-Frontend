@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useApiAuthentication, useAuth } from "../contexts/AuthContext";
 import { authService } from "../services";
 import type { Role } from "../types";
+import { Celebration } from "../components/Celebration";
 
 type SignupStep = "role" | "accountType" | "features" | "account";
 
@@ -107,8 +108,9 @@ function InvitationSignup() {
 }
 
 export function SignupPage() {
-  const { registerPreview } = useAuth();
+  const { user, registerPreview } = useAuth();
   const navigate = useNavigate();
+  const registrationInProgress = useRef(false);
   const [step, setStep] = useState<SignupStep>("role");
   const [role, setRole] = useState<Role | null>(null);
   const [accountType, setAccountType] = useState("");
@@ -119,6 +121,11 @@ export function SignupPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
+  const [celebrating, setCelebrating] = useState(false);
+
+  useEffect(() => {
+    if (user && !registrationInProgress.current) navigate("/app/home", { replace: true });
+  }, [user, navigate]);
 
   const activeRole = role || "student";
   const currentFeatures = featureChoices[activeRole];
@@ -147,14 +154,18 @@ export function SignupPage() {
     setError("");
     if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
     const finalRole: Role = role === "teacher" && accountType === "independent_teacher" ? "solo" : activeRole;
+    registrationInProgress.current = true;
     registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features, role === "admin" ? centerName.trim() : undefined);
-    navigate("/app/home");
+    setCelebrating(true);
+    const celebrationTime = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 180 : 1550;
+    window.setTimeout(() => navigate("/app/home"), celebrationTime);
   };
 
   const activeRoleLabel = roleChoices.find((item) => item.id === role)?.title || "";
 
   return (
     <div className="login-layout">
+      {celebrating && <Celebration impact message={`أهلًا بيك يا ${fullName.trim()}`} />}
       <section className="login-story">
         <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
         <div className="story-copy"><span className="eyebrow">مساحة تناسب دورك</span><h1>اختار مساحتك،<br />خطوة بخطوة.</h1><p>هنظبط تجربة EduCore حسب دورك وطريقة استخدامك.</p></div>
@@ -182,7 +193,7 @@ export function SignupPage() {
           </div>
 
           {error && <div className="inline-notice error-notice signup-error" role="alert">{error}</div>}
-          <div className="signup-actions">{stepIndex > 0 && <button type="button" className="button secondary" onClick={back}>رجوع</button>}{step === "account" ? <button className="button primary" type="submit" form="signup-final-form">إنشاء الحساب والدخول<span className="ms" aria-hidden="true">arrow_back</span></button> : <button type="button" className="button primary" onClick={next}>متابعة<span className="ms" aria-hidden="true">arrow_back</span></button>}</div>
+          <div className="signup-actions">{stepIndex > 0 && <button type="button" className="button secondary" disabled={celebrating} onClick={back}>رجوع</button>}{step === "account" ? <button className="button primary" type="submit" form="signup-final-form" disabled={celebrating}>{celebrating ? "بنجهز مساحتك…" : "إنشاء الحساب والدخول"}<span className="ms" aria-hidden="true">{celebrating ? "progress_activity" : "arrow_back"}</span></button> : <button type="button" className="button primary" onClick={next}>متابعة<span className="ms" aria-hidden="true">arrow_back</span></button>}</div>
           <p className="auth-switch">عندك حساب بالفعل؟ <Link to="/login">سجّل الدخول</Link></p>
         </>}
       </section>
