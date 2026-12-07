@@ -9,6 +9,7 @@ export const useApiAuthentication = import.meta.env.VITE_AUTH_MODE === "api";
 type AuthContextValue = {
   user: User | null;
   loginPreview: (role: Role) => void;
+  registerPreview: (fullName: string, email: string, role: Role) => void;
   loginApi: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   loading: boolean;
@@ -69,6 +70,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     error,
     loginPreview: (role) => setUser({ ...demoProfiles[role], role, roleLabel: roleLabels[role] }),
+    registerPreview: (fullName, email, role) => setUser({
+      id: `preview-${crypto.randomUUID()}`,
+      name: fullName,
+      email,
+      role,
+      roleLabel: roleLabels[role],
+      ...(role === "teacher" || role === "solo" ? { subject: "" } : {}),
+    }),
     loginApi: async (email, password) => {
       setError(null);
       try {

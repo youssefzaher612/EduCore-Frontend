@@ -4,6 +4,7 @@ import { AppShell } from "./components/AppShell";
 import { LoginPage } from "./pages/LoginPage";
 import { WorkspacePage } from "./pages/WorkspacePage";
 import { LandingPage } from "./pages/LandingPage";
+import { SignupPage } from "./pages/SignupPage";
 
 function ProtectedWorkspace() {
   const { user } = useAuth();
@@ -16,6 +17,7 @@ export function App() {
     <Routes>
       <Route path="/" element={user ? <Navigate to="/app/home" replace /> : <LandingPage />} />
       <Route path="/login" element={user ? <Navigate to="/app/home" replace /> : <LoginPage />} />
+      <Route path="/signup" element={user ? <Navigate to="/app/home" replace /> : <SignupPage />} />
       <Route path="/app" element={<ProtectedWorkspace />}>
         <Route index element={<Navigate to="home" replace />} />
         <Route path=":page" element={<WorkspacePage />} />

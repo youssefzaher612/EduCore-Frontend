@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useApiAuthentication, useAuth } from "../contexts/AuthContext";
 import type { Role } from "../types";
 
@@ -52,6 +53,7 @@ export function LoginPage() {
         </div>
         </>}
         <p className="login-note">{useApiAuthentication ? "تسجيل الدخول يستخدم جلسة آمنة من الباك إند." : "نسخة واجهات تجريبية · البيانات المعروضة للتوضيح"}</p>
+        <p className="auth-switch">{useApiAuthentication ? "معاك دعوة حساب؟" : "أول مرة تستخدم EduCore؟"} <Link to="/signup">{useApiAuthentication ? "فعّل حسابك" : "أنشئ حسابًا جديدًا"}</Link></p>
       </section>
     </div>
   );

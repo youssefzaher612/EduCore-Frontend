@@ -27,6 +27,16 @@
 .profile-choice small { color: var(--muted); font-size: 11px; }
 .choice-arrow { margin-inline-start: auto; color: var(--muted); }
 .login-note { margin-top: 18px; color: var(--muted); text-align: center; font-size: 11px; }
+.auth-switch { margin-top: 13px; color: var(--muted); text-align: center; font-size: 13px; }
+.auth-switch a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.signup-form { display: grid; gap: 13px; }
+.signup-form .inline-notice { margin-top: 2px; }
+.signup-form .error-notice { border-color: #e7b7b7; background: #fff4f4; color: #9a3535; }
+.signup-preview-note { color: var(--muted); font-size: 11px; }
+.signup-success { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.signup-success h2 { font-size: 25px; }
+.signup-success p { color: var(--muted); }
+.success-mark { color: var(--success); font-size: 42px; }
 .app-shell { min-height: 100vh; }
 .sidebar { width: 264px; position: fixed; inset: 0 0 0 auto; z-index: 20; display: flex; flex-direction: column; padding: 24px 17px 17px; background: var(--sidebar); color: #f6f6f8; }
 .sidebar .brand { padding: 0 5px; }
