@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { EduCoreLogoArtwork } from "./EduCoreLogo";
 
 const confetti = Array.from({ length: 96 }, (_, index) => ({
   id: index,
@@ -22,7 +23,7 @@ export function Celebration({ message, impact = false }: { message?: string; imp
       "--confetti-rotation": piece.rotation,
       "--confetti-color": piece.color,
     } as CSSProperties} />)}
-    <span className={"celebration-badge" + (impact ? " celebration-badge-brand" : " ms")}>{impact ? "E" : "check"}</span>
+    {impact ? <EduCoreLogoArtwork className="celebration-badge-brand" /> : <span className="celebration-badge ms">check</span>}
     {message && <span className="celebration-message"><b>{message}</b><small>مساحتك جاهزة — يلا نبدأ</small></span>}
     <span className="sr-only">تم تسجيل الدخول بنجاح</span>
   </div>;

@@ -1,7 +1,7 @@
 .public-site{min-height:100vh;background:var(--canvas)}
 .public-header{height:72px;position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 clamp(16px,5vw,72px);border-bottom:1px solid var(--line);background:#fffffff2;backdrop-filter:blur(12px)}
 .public-brand{display:flex;align-items:center;gap:10px}
-.public-brand .logo-mark{width:40px;height:40px;border-radius:12px;background:var(--sidebar);color:#fff}
+.public-brand .logo-mark{width:40px;height:40px;border-radius:12px;background:transparent;color:#fff}
 .public-brand b,.public-brand small{display:block}
 .public-brand small{font-size:10px;color:var(--muted)}
 .public-header nav{display:flex;gap:30px;color:var(--muted);font-size:13px}
@@ -59,7 +59,7 @@
 @media(max-width:1000px){.public-hero{padding-inline:6vw}.public-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.public-header{height:64px;padding-inline:13px}.public-header nav{display:none}.public-header-actions .button{min-height:38px;padding:6px 10px;font-size:11px}.public-hero{grid-template-columns:1fr;padding:40px 20px 28px}.public-copy h1{font-size:43px}.public-copy>p{font-size:14px}.public-preview{min-height:280px}.public-section,.public-roles{padding:54px 18px}.public-feature-grid{grid-template-columns:1fr}.public-feature{min-height:150px}.public-ai{align-items:flex-start;flex-wrap:wrap;margin:35px 18px;padding:18px}.public-ai>.button{width:100%}.public-ai h2{font-size:17px}.public-footer{flex-wrap:wrap}.public-footer>span{order:3;width:100%}}
 .public-header{box-shadow:0 5px 24px #20285d08}
-.public-brand .logo-mark{background:linear-gradient(145deg,#717cff,#515ce0);box-shadow:0 6px 15px #5862db35}
+.public-brand .logo-mark{background:transparent;box-shadow:none}
 .public-header nav a{position:relative;transition:color .18s ease}
 .public-header nav a:hover{color:var(--accent-strong)}
 .public-hero{position:relative;isolation:isolate;overflow:hidden;min-height:610px;background:radial-gradient(ellipse at 79% 57%,#4248946b 0,transparent 34%),linear-gradient(118deg,#171b39 0%,#1c2148 55%,#292d61 100%)}

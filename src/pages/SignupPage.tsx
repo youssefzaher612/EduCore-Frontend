@@ -4,6 +4,7 @@ import { useApiAuthentication, useAuth } from "../contexts/AuthContext";
 import { authService } from "../services";
 import type { Role } from "../types";
 import { Celebration } from "../components/Celebration";
+import { EduCoreLogoMark } from "../components/EduCoreLogo";
 
 type SignupStep = "role" | "accountType" | "features" | "account";
 
@@ -167,7 +168,7 @@ export function SignupPage() {
     <div className="login-layout">
       {celebrating && <Celebration impact message={`أهلًا بيك يا ${fullName.trim()}`} />}
       <section className="login-story">
-        <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
+        <div className="brand large"><EduCoreLogoMark /><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
         <div className="story-copy"><span className="eyebrow">مساحة تناسب دورك</span><h1>اختار مساحتك،<br />خطوة بخطوة.</h1><p>هنظبط تجربة EduCore حسب دورك وطريقة استخدامك.</p></div>
         <div className="story-foot"><span className="ms" aria-hidden="true">person_add</span> إعداد سريع لمساحتك التعليمية</div>
       </section>

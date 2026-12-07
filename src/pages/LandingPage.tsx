@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { EduCoreLogoMark } from "../components/EduCoreLogo";
 
 const features = [
   ["auto_awesome", "مساعد تعليمي ذكي", "مذاكرة واختبارات مرتبطة بمحتوى المقرر."],
@@ -32,7 +33,7 @@ export function LandingPage() {
 
   return <div className="public-site" dir="rtl">
     <header className="public-header">
-      <Link to="/" className="public-brand"><span className="logo-mark">E</span><span><b>EduCore</b><small>التعليم أوضح</small></span></Link>
+      <Link to="/" className="public-brand"><EduCoreLogoMark /><span><b>EduCore</b><small>التعليم أوضح</small></span></Link>
       <nav><a href="#features">المميزات</a><a href="#roles">بوابات EduCore</a><a href="#about">عن المنصة</a></nav>
       <div className="public-header-actions"><Link to="/signup" className="button secondary">إنشاء حساب</Link><Link to="/login" className="button primary">تسجيل الدخول <span className="ms" aria-hidden="true">arrow_back</span></Link></div>
     </header>
@@ -46,6 +47,6 @@ export function LandingPage() {
       <section className="public-roles" id="roles"><div className="public-section-heading"><span className="eyebrow light">مساحة تناسبك</span><h2>بوابة مستقلة لكل دور</h2><p>ابدأ من المساحة المناسبة لك داخل EduCore.</p></div><div className="role-chips"><span>إدارة السنتر</span><span>المدرس</span><span>الطالب</span><span>السكرتارية</span><span>المعلم المستقل</span></div></section>
       <section className="public-ai" id="about"><span className="ai-banner-icon ms" aria-hidden="true">auto_awesome</span><div><span className="eyebrow">EduCore AI</span><h2>مساعدة ذكية من محتوى المقرر</h2><p>شرح ومراجعة واختبارات مبنية على المواد الدراسية، مع تلميحات تشجع الطالب على التفكير.</p></div><Link className="button primary" to="/login">استكشف بوابة الطالب <span className="ms" aria-hidden="true">arrow_back</span></Link></section>
     </main>
-    <footer className="public-footer"><Link to="/" className="public-brand"><span className="logo-mark">E</span><span><b>EduCore</b><small>التعليم أوضح</small></span></Link><span>مساحة تساعد على تعليم أفضل.</span><Link to="/login">تسجيل الدخول</Link></footer>
+    <footer className="public-footer"><Link to="/" className="public-brand"><EduCoreLogoMark /><span><b>EduCore</b><small>التعليم أوضح</small></span></Link><span>مساحة تساعد على تعليم أفضل.</span><Link to="/login">تسجيل الدخول</Link></footer>
   </div>;
 }

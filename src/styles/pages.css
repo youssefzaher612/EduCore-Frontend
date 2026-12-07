@@ -7,7 +7,10 @@
 .brand b { display: block; font-size: 20px; }
 .brand span { display: block; color: var(--sidebar-muted); font-size: 12px; }
 .brand.large b { font-size: 23px; }
-.logo-mark { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 13px; color: var(--ink); background: #fff; font: 700 23px "Readex Pro", sans-serif; }
+.logo-mark { position:relative;width:44px;height:44px;display:grid;place-items:center;overflow:visible;border-radius:0;background:transparent; }
+.educore-logo-icon { display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.76) saturate(.82); }
+.educore-logo-artwork { position:relative;display:block;overflow:visible;width:min(250px,72vw);height:min(250px,72vw);border-radius:0;background:transparent;box-shadow:none; }
+.educore-logo-artwork > img { display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.76) saturate(.9); }
 .story-copy { position: relative; z-index: 1; max-width: 550px; margin-block: auto; padding-block: 64px; }
 .eyebrow { display: inline-block; margin-bottom: 12px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .03em; }
 .eyebrow.light { color: #d3d3dc; }
@@ -82,7 +85,7 @@
 .sidebar { width: 264px; position: fixed; inset: 0 0 0 auto; z-index: 20; display: flex; flex-direction: column; padding: 24px 17px 17px; background: var(--sidebar); color: #f6f6f8; }
 .sidebar .brand { padding: 0 5px; }
 .sidebar .brand span { margin-top: 1px; }
-.sidebar .logo-mark { width: 42px; height: 42px; border-radius: 12px; color: white; background: linear-gradient(145deg, #727cff, #5862db); box-shadow: inset 0 0 0 1px #9299ff, 0 6px 18px #0003; }
+.sidebar .logo-mark { width: 42px; height: 42px; border-radius: 12px; background: transparent; box-shadow: none; }
 .role-pill { align-self: flex-start; margin: 20px 5px 10px; padding: 5px 12px; border: 1px solid #505782; border-radius: 999px; color: #e9ebff; background: #ffffff08; font-size: 12px; font-weight: 700; }
 .side-nav { display: grid; align-content: start; gap: 4px; flex: 1; margin-top: 8px; }
 .nav-link { min-height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 13px; border-radius: 11px; color: var(--sidebar-muted); font-weight: 600; transition: color .18s ease, background .18s ease; }

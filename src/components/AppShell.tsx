@@ -1,8 +1,9 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { navigation } from "../data/navigation";
 import { useAuth } from "../contexts/AuthContext";
+import { EduCoreLogoMark } from "./EduCoreLogo";
 
-const LogoMark = () => <div className="logo-mark" aria-hidden="true">E</div>;
+const LogoMark = () => <EduCoreLogoMark />;
 
 export function AppShell() {
   const { user, logout } = useAuth();

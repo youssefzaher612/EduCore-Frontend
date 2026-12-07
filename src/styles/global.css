@@ -46,8 +46,8 @@ h1, h2, h3, .brand b { font-family: "Readex Pro", "IBM Plex Sans Arabic", sans-s
 .celebration-ring-three { border-color:#54dfcc;animation:ring-burst 1.7s .26s ease-out both; }
 .celebration-flash { position:absolute;inset:0;background:#fff;opacity:0;animation:paper-flash 1.05s ease-out both; }
 .celebration-impact .celebration-badge { width:112px;height:112px;border-width:7px;font-size:59px;animation:badge-impact .9s cubic-bezier(.13,.86,.24,1.3) both; }
-.celebration-badge-brand { z-index:1;display:grid;place-items:center;border-radius:34px;color:#fff;background:linear-gradient(145deg,#8b93ff,#5966eb 70%,#434fbb);box-shadow:0 0 0 10px #aab0ff26,0 0 85px #8490ffb5,0 15px 45px #080a286e;font:700 59px "Readex Pro",sans-serif; }
-.celebration-message { position:absolute;top:calc(48% + 94px);z-index:2;display:grid;justify-items:center;gap:5px;max-width:90vw;color:#fff;text-align:center;text-shadow:0 2px 18px #111844ad;animation:message-rise .7s .28s both; }
+.celebration-badge-brand { z-index:1;width:min(250px,72vw);height:min(250px,72vw);border-radius:24px;animation:badge-impact .9s cubic-bezier(.13,.86,.24,1.3) both; }
+.celebration-message { position:absolute;top:calc(50% + min(125px, 36vw));z-index:2;display:grid;justify-items:center;gap:5px;max-width:90vw;color:#fff;text-align:center;text-shadow:0 2px 18px #111844ad;animation:message-rise .7s .28s both; }
 .celebration-message b { font:700 clamp(19px,4vw,28px) "Readex Pro","IBM Plex Sans Arabic",sans-serif; }
 .celebration-message small { color:#ebedff;font-size:12px; }
 .celebration-badge { z-index: 1; width: 76px; height: 76px; display: grid; place-items: center; border: 5px solid white; border-radius: 50%; color: white; background: var(--accent); box-shadow: 0 12px 38px color-mix(in srgb, var(--accent) 38%, transparent); font-size: 38px; animation: badge-bounce .65s cubic-bezier(.18,.85,.25,1.35) both; }

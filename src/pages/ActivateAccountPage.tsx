@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { activateManagedPreviewAccount } from "../services/preview-accounts";
 import { Celebration } from "../components/Celebration";
+import { EduCoreLogoMark } from "../components/EduCoreLogo";
 
 export function ActivateAccountPage() {
   const [username, setUsername] = useState(() => new URLSearchParams(window.location.search).get("username") || "");
@@ -32,7 +33,7 @@ export function ActivateAccountPage() {
   return <div className="login-layout">
     {activated && <Celebration impact message="حسابك اتفعل!" />}
     <section className="login-story">
-      <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
+      <div className="brand large"><EduCoreLogoMark /><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
       <div className="story-copy"><span className="eyebrow">حسابك التعليمي</span><h1>فعّل حسابك<br />وابدأ من هنا.</h1><p>استخدم اسم المستخدم اللي استلمته من المدرس، واختار كلمة مرور لحسابك.</p></div>
       <div className="story-foot"><span className="ms" aria-hidden="true">key</span> التفعيل متاح للحسابات التي أنشأها المركز</div>
     </section>

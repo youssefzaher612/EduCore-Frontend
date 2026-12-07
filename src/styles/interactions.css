@@ -18,7 +18,8 @@ button:disabled { cursor:not-allowed; }
 .intro-grid { position:absolute;inset:0;opacity:.16;background-image:linear-gradient(#c6ccff10 1px,transparent 1px),linear-gradient(90deg,#c6ccff10 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000,transparent 72%); }
 .intro-beam { position:absolute;top:0;bottom:0;left:-30%;width:22%;opacity:0;background:linear-gradient(90deg,transparent,#aab0ff20,transparent);transform:skewX(-18deg);animation:intro-beam-sweep .95s .12s ease-out both; }
 .intro-lockup { position:relative;display:flex;align-items:center;gap:18px;direction:ltr; }
-.intro-logo { position:relative;z-index:1;width:92px;height:92px;border:1px solid #c9ceff88;border-radius:28px;color:white;background:linear-gradient(145deg,#8992ff,#5663e5 72%,#414cb9);box-shadow:0 0 0 8px #7782ff12,0 0 65px #7681ff87,0 20px 70px #080b255e;font-size:55px;animation:intro-logo-reveal .82s cubic-bezier(.16,.85,.25,1.22) both; }
+.intro-logo { position:relative;z-index:1;width:92px;height:92px;padding:0;border:0;border-radius:28px;background:transparent;box-shadow:none;animation:intro-logo-reveal .82s cubic-bezier(.16,.85,.25,1.22) both; }
+.intro-logo .educore-logo-icon { filter:brightness(.76) saturate(.9) drop-shadow(0 0 14px #1b4fa877) drop-shadow(0 12px 24px #06091f9c); }
 .intro-wordmark { display:grid;gap:2px;opacity:0;transform:translateX(16px);animation:intro-word-reveal .48s .34s ease-out forwards; }
 .intro-wordmark b { font:700 33px/1.15 "Readex Pro","IBM Plex Sans Arabic",sans-serif;letter-spacing:-.04em; }
 .intro-wordmark small { direction:rtl;color:#c3c8ef;font:500 12px "IBM Plex Sans Arabic",sans-serif; }
@@ -38,7 +39,7 @@ button:disabled { cursor:not-allowed; }
 @keyframes intro-beam-sweep { 0% { opacity:0;left:-30%; } 25% { opacity:1; } 100% { opacity:0;left:112%; } }
 @keyframes intro-caption-in { to { opacity:1; } }
 @keyframes intro-progress-run { 0% { width:0; } 100% { width:100%; } }
-@media(max-width:520px) { .intro-lockup { gap:13px; }.intro-logo{width:76px;height:76px;border-radius:24px;font-size:46px}.intro-orbit{left:38px;top:38px;width:76px;height:76px}.intro-spark{left:38px;top:38px}.intro-wordmark b{font-size:28px}.intro-caption{top:calc(50% + 80px)} }
+@media(max-width:520px) { .intro-lockup { gap:13px; }.intro-logo{width:76px;height:76px;border-radius:24px}.intro-orbit{left:38px;top:38px;width:76px;height:76px}.intro-spark{left:38px;top:38px}.intro-wordmark b{font-size:28px}.intro-caption{top:calc(50% + 80px)} }
 @media(prefers-reduced-motion:reduce) {
   .cinematic-intro { animation:cinematic-soft .28s ease-out both;animation-duration:.28s!important; }
   .intro-grid,.intro-beam,.intro-orbit,.intro-spark { display:none; }

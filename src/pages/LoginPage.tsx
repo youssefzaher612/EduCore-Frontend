@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useApiAuthentication, useAuth } from "../contexts/AuthContext";
 import type { Role } from "../types";
 import { Celebration } from "../components/Celebration";
+import { EduCoreLogoMark } from "../components/EduCoreLogo";
 
 const profiles: { role: Role; title: string; caption: string; icon: string }[] = [
   { role: "admin", title: "مدير السنتر", caption: "إشراف وإدارة", icon: "domain" },
@@ -46,7 +47,7 @@ export function LoginPage() {
     <div className="login-layout">
       {celebrating && <Celebration impact message={`أهلًا ${user?.name || "بيك"}`} />}
       <section className="login-story">
-        <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
+        <div className="brand large"><EduCoreLogoMark /><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
         <div className="story-copy"><span className="eyebrow">منصة تعليمية متكاملة</span><h1>مساحة واحدة<br />للتعليم اللي يفرق.</h1><p>نظّم يومك الدراسي، تابع تقدمك، وخلي المذاكرة أقرب للفهم.</p></div>
         <div className="story-foot"><span className="ms" aria-hidden="true">auto_awesome</span> مساحة تعليمية للمدرس والطالب والإدارة</div>
       </section>
