@@ -7,9 +7,7 @@ import type { Role } from "../types";
 type SignupStep = "role" | "accountType" | "features" | "account";
 
 const roleChoices: { id: Role; title: string; description: string; icon: string }[] = [
-  { id: "student", title: "طالب", description: "مذاكرة ومحتوى واختبارات", icon: "school" },
   { id: "teacher", title: "مدرس", description: "إدارة مجموعات وشرح ومتابعة", icon: "co_present" },
-  { id: "secretary", title: "سكرتير / استقبال", description: "تحصيل وتنظيم ومتابعة", icon: "support_agent" },
   { id: "admin", title: "إدارة مركز تعليمي", description: "إشراف على المركز والفريق", icon: "domain" },
 ];
 

@@ -1,0 +1,44 @@
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
+import { activateManagedPreviewAccount } from "../services/preview-accounts";
+
+export function ActivateAccountPage() {
+  const [username, setUsername] = useState(() => new URLSearchParams(window.location.search).get("username") || "");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [activated, setActivated] = useState(false);
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setError("");
+    if (password.length < 8) { setError("كلمة المرور لازم تكون ٨ أحرف على الأقل."); return; }
+    if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
+    const success = await activateManagedPreviewAccount(username, password);
+    if (!success) { setError("اسم المستخدم غير موجود أو الحساب اتفعل قبل كده. راجع المدرس."); return; }
+    setActivated(true);
+  };
+
+  const loginUrl = `/login?mode=managed&username=${encodeURIComponent(username.trim())}`;
+  return <div className="login-layout">
+    <section className="login-story">
+      <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
+      <div className="story-copy"><span className="eyebrow">حسابك التعليمي</span><h1>فعّل حسابك<br />وابدأ من هنا.</h1><p>استخدم اسم المستخدم اللي استلمته من المدرس، واختار كلمة مرور لحسابك.</p></div>
+      <div className="story-foot"><span className="ms" aria-hidden="true">key</span> التفعيل متاح للحسابات التي أنشأها المركز</div>
+    </section>
+    <section className="login-panel">
+      {activated ? <div className="signup-success"><span className="success-mark ms" aria-hidden="true">check_circle</span><h2>حسابك اتفعل</h2><p>اسم المستخدم بتاعك: <b dir="ltr">{username}</b></p><Link className="button primary full" to={loginUrl}>دخول لبوابتك</Link></div> : <>
+        <div className="login-heading"><span className="eyebrow">تفعيل حساب جديد</span><h2>اعمل كلمة مرور لحسابك</h2><p>المدرس أنشأ لك اسم المستخدم. اكتبه هنا وكمّل التفعيل.</p></div>
+        <form className="signup-form" onSubmit={submit}>
+          <label className="field-label">اسم المستخدم<input className="input" value={username} onChange={(event) => setUsername(event.target.value)} required autoComplete="username" dir="ltr" /></label>
+          <label className="field-label">كلمة المرور<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
+          <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
+          {error && <div className="inline-notice error-notice" role="alert">{error}</div>}
+          <p className="signup-preview-note">حساب معاينة على نفس الجهاز. التسجيل الفعلي يحتاج نقطة تفعيل حساب طالب في الباك إند.</p>
+          <button className="button primary full" type="submit">حفظ كلمة المرور</button>
+        </form>
+        <p className="auth-switch">عندك حساب بالفعل؟ <Link to="/login?mode=managed">سجّل الدخول باسم المستخدم</Link></p>
+      </>}
+    </section>
+  </div>;
+}

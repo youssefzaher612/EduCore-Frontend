@@ -3,12 +3,14 @@ import type { Role, User } from "../types";
 import { roleLabels } from "../data/navigation";
 import { ApiError, authService } from "../services";
 import type { Session } from "../services/api-types";
+import { verifyManagedPreviewAccount } from "../services/preview-accounts";
 
 export const useApiAuthentication = import.meta.env.VITE_AUTH_MODE === "api";
 
 type AuthContextValue = {
   user: User | null;
   loginPreview: (role: Role) => void;
+  loginManagedPreview: (username: string, password: string) => Promise<void>;
   registerPreview: (fullName: string, email: string, role: Role, accountType: string, preferences: string[]) => void;
   loginApi: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -70,6 +72,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     loading,
     error,
     loginPreview: (role) => setUser({ ...demoProfiles[role], role, roleLabel: roleLabels[role] }),
+    loginManagedPreview: async (username, password) => {
+      setError(null);
+      const account = await verifyManagedPreviewAccount(username, password);
+      if (!account) {
+        const message = "اسم المستخدم أو كلمة المرور غير صحيحين، أو الحساب لم يتفعل لسه.";
+        setError(message);
+        throw new Error(message);
+      }
+      setUser({
+        id: account.id,
+        name: account.fullName,
+        email: `${account.username}@educore.local`,
+        role: account.role,
+        roleLabel: roleLabels[account.role],
+        backendRole: account.role,
+        tenantId: account.ownerId,
+        accountType: account.role === "student" ? "center_student" : "center_secretary",
+      });
+    },
     registerPreview: (fullName, email, role, accountType, preferences) => setUser({
       id: `preview-${crypto.randomUUID()}`,
       name: fullName,

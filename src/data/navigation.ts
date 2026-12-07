@@ -18,6 +18,8 @@ export const navigation: Record<Role, NavItem[]> = {
   ],
   teacher: [
     { id: "home", label: "لوحة المدرس", icon: "dashboard" },
+    { id: "students", label: "الطلاب", icon: "school" },
+    { id: "staff", label: "السكرتيرة", icon: "support_agent" },
     { id: "groups", label: "الصفوف والمجموعات", icon: "groups" },
     { id: "content", label: "رفع الملفات", icon: "cloud_upload" },
     { id: "announcements", label: "إعلانات المجموعة", icon: "campaign" },
@@ -42,6 +44,7 @@ export const navigation: Record<Role, NavItem[]> = {
   ],
   solo: [
     { id: "home", label: "لوحة شاملة", icon: "dashboard" },
+    { id: "students", label: "الطلاب", icon: "school" },
     { id: "groups", label: "الصفوف والمجموعات", icon: "groups" },
     { id: "content", label: "رفع الملفات", icon: "cloud_upload" },
     { id: "announcements", label: "الإعلانات", icon: "campaign" },
