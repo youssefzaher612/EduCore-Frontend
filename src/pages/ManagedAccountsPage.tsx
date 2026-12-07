@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { PageHeader } from "../components/PageHeader";
+import { useAuth } from "../contexts/AuthContext";
 import { demoGroups } from "../data/demo";
 import { activationUrl, createManagedPreviewAccount, listManagedPreviewAccounts, type ManagedPreviewAccount } from "../services/preview-accounts";
 
 export function ManagedAccountsPage({ ownerId, accountRole }: { ownerId: string; accountRole: "student" | "secretary" }) {
+  const { user } = useAuth();
   const isStudent = accountRole === "student";
   const [fullName, setFullName] = useState("");
   const [groupName, setGroupName] = useState("");
@@ -13,7 +15,8 @@ export function ManagedAccountsPage({ ownerId, accountRole }: { ownerId: string;
 
   const createAccount = (event: FormEvent) => {
     event.preventDefault();
-    const account = createManagedPreviewAccount({ ownerId, fullName, role: accountRole, groupName: isStudent ? groupName || undefined : undefined });
+    const suffix = user?.role === "admin" ? user.tenantName || "alfateh-center" : user?.name || "teacher";
+    const account = createManagedPreviewAccount({ ownerId, fullName, role: accountRole, groupName: isStudent ? groupName || undefined : undefined, suffix });
     setAccounts((current) => [account, ...current]);
     setLatest(account);
     setFullName("");
@@ -32,10 +35,10 @@ export function ManagedAccountsPage({ ownerId, accountRole }: { ownerId: string;
 
   const title = isStudent ? "إضافة طالب" : "إضافة سكرتيرة";
   return <div className="workspace-page">
-    <PageHeader title={title} description={isStudent ? "أضف الطالب للمركز، وابعث له اسم المستخدم عشان يفعّل حسابه ويختار كلمة المرور." : "أضف السكرتيرة لفريق المركز، وهي تفعّل الحساب بكلمة مرور تختارها بنفسها."} />
+    <PageHeader title={title} description={isStudent ? `أضف الطالب، واسم المستخدم هينتهي بمعرّف المدرس ${user?.role === "admin" ? user.tenantName || "المركز" : user?.name || "المدرس"}.` : `اسم مستخدم السكرتيرة هينتهي بـ${user?.role === "admin" ? user.tenantName || "اسم المركز" : user?.name || "اسم المدرس"}، وهي تختار كلمة المرور بنفسها.`} />
     <div className="managed-account-grid">
       <section className="card managed-account-form-card">
-        <div className="tool-heading"><span className="tool-glyph ms" aria-hidden="true">{isStudent ? "person_add" : "support_agent"}</span><div><h2>{isStudent ? "بيانات الطالب" : "بيانات السكرتيرة"}</h2><p className="muted">اسم المستخدم بيتولد تلقائيًا بعد الإضافة.</p></div></div>
+        <div className="tool-heading"><span className="tool-glyph ms" aria-hidden="true">{isStudent ? "person_add" : "support_agent"}</span><div><h2>{isStudent ? "بيانات الطالب" : "بيانات السكرتيرة"}</h2><p className="muted">اسم المستخدم بيتولد تلقائيًا وينتهي باسم الجهة.</p></div></div>
         <form className="stack-form" onSubmit={createAccount}>
           <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required /></label>
           {isStudent && <label className="field-label">المجموعة<select className="input" value={groupName} onChange={(event) => setGroupName(event.target.value)}><option value="">اختار مجموعة (اختياري)</option>{demoGroups.map((group) => <option key={group.name} value={group.name}>{group.name}</option>)}</select></label>}

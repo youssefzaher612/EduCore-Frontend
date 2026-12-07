@@ -34,12 +34,13 @@ export function listManagedPreviewAccounts(ownerId: string, role?: Role): Manage
 }
 
 export function createManagedPreviewAccount(input: {
-  ownerId: string; fullName: string; role: "student" | "secretary"; groupName?: string;
+  ownerId: string; fullName: string; role: "student" | "secretary"; groupName?: string; suffix: string;
 }): ManagedPreviewAccount {
   const accounts = readAccounts();
   const prefix = input.role === "student" ? "stu" : "sec";
+  const suffix = usernameSlug(input.suffix) || "educore";
   let username = "";
-  do { username = `${prefix}-${crypto.randomUUID().slice(0, 8)}`; }
+  do { username = `${prefix}-${crypto.randomUUID().slice(0, 6)}-${suffix}`; }
   while (accounts.some((account) => account.username === username));
   const account: ManagedPreviewAccount = {
     id: crypto.randomUUID(), username, fullName: input.fullName.trim(), role: input.role,
@@ -47,6 +48,18 @@ export function createManagedPreviewAccount(input: {
   };
   writeAccounts([account, ...accounts]);
   return account;
+}
+
+function usernameSlug(value: string): string {
+  const map: Record<string, string> = {
+    ا: "a", أ: "a", إ: "e", آ: "a", ب: "b", ت: "t", ث: "th", ج: "g", ح: "h", خ: "kh",
+    د: "d", ذ: "z", ر: "r", ز: "z", س: "s", ش: "sh", ص: "s", ض: "d", ط: "t", ظ: "z",
+    ع: "a", غ: "gh", ف: "f", ق: "q", ك: "k", ل: "l", م: "m", ن: "n", ه: "h", ة: "h",
+    و: "w", ي: "y", ى: "a", ء: "", ئ: "y", ؤ: "w",
+  };
+  const transliterated = Array.from(value.toLowerCase()).map((character) => map[character] ?? character).join("");
+  return transliterated.normalize("NFKD").replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24).replace(/-$/g, "");
 }
 
 async function hashPassword(password: string, salt: string): Promise<string> {

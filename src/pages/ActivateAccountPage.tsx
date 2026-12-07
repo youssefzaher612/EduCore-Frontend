@@ -8,15 +8,23 @@ export function ActivateAccountPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [activated, setActivated] = useState(false);
+  const [activating, setActivating] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
     if (password.length < 8) { setError("كلمة المرور لازم تكون ٨ أحرف على الأقل."); return; }
     if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
-    const success = await activateManagedPreviewAccount(username, password);
-    if (!success) { setError("اسم المستخدم غير موجود أو الحساب اتفعل قبل كده. راجع المدرس."); return; }
-    setActivated(true);
+    setActivating(true);
+    try {
+      const success = await activateManagedPreviewAccount(username, password);
+      if (!success) { setError("اسم المستخدم غير موجود أو الحساب اتفعل قبل كده. راجع المدرس."); return; }
+      setActivated(true);
+    } catch {
+      setError("تعذر تفعيل الحساب. جرّب تاني.");
+    } finally {
+      setActivating(false);
+    }
   };
 
   const loginUrl = `/login?mode=managed&username=${encodeURIComponent(username.trim())}`;
@@ -35,7 +43,7 @@ export function ActivateAccountPage() {
           <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
           {error && <div className="inline-notice error-notice" role="alert">{error}</div>}
           <p className="signup-preview-note">حساب معاينة على نفس الجهاز. التسجيل الفعلي يحتاج نقطة تفعيل حساب طالب في الباك إند.</p>
-          <button className="button primary full" type="submit">حفظ كلمة المرور</button>
+          <button className="button primary full" type="submit" disabled={activating}>{activating && <span className="ms loading-symbol" aria-hidden="true">progress_activity</span>}{activating ? "جاري تفعيل الحساب…" : "حفظ كلمة المرور"}</button>
         </form>
         <p className="auth-switch">عندك حساب بالفعل؟ <Link to="/login?mode=managed">سجّل الدخول باسم المستخدم</Link></p>
       </>}

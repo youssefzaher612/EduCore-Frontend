@@ -114,6 +114,7 @@ export function SignupPage() {
   const [accountType, setAccountType] = useState("");
   const [features, setFeatures] = useState<string[]>([]);
   const [fullName, setFullName] = useState("");
+  const [centerName, setCenterName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -146,7 +147,7 @@ export function SignupPage() {
     setError("");
     if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
     const finalRole: Role = role === "teacher" && accountType === "independent_teacher" ? "solo" : activeRole;
-    registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features);
+    registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features, role === "admin" ? centerName.trim() : undefined);
     navigate("/app/home");
   };
 
@@ -164,6 +165,7 @@ export function SignupPage() {
           <div className="signup-stepper" aria-label="خطوات إنشاء الحساب">{stepOrder.map((item, index) => <div className={"signup-step-marker" + (index === stepIndex ? " active" : "") + (index < stepIndex ? " complete" : "")} key={item}><span>{index + 1}</span><small>{stepTitles[item]}</small></div>)}</div>
           <div className="login-heading signup-heading"><span className="eyebrow">الخطوة {stepIndex + 1} من {stepOrder.length}</span><h2>{step === "role" ? "هتستخدم EduCore بصفتك إيه؟" : step === "accountType" ? `إعداد مساحة ${activeRoleLabel}` : step === "features" ? "إيه اللي محتاجه في مساحتك؟" : "بيانات حسابك"}</h2><p>{step === "role" ? "اختار الدور الأقرب لاستخدامك." : step === "accountType" ? "اختار نوع العمل أو الدراسة عشان نخصص المساحة." : step === "features" ? "اختار ميزة واحدة أو أكتر. تقدر تغير اختياراتك بعدين." : "آخر خطوة، وبعدها تقدر تدخل لمساحتك."}</p></div>
 
+          <div className="signup-step-content" key={step}>
           {step === "role" && <div className="signup-choice-list">{roleChoices.map((item) => <button type="button" className={"signup-choice" + (role === item.id ? " selected" : "")} onClick={() => { setRole(item.id); setAccountType(""); setFeatures([]); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
 
           {step === "accountType" && <div className="signup-choice-list">{accountTypes[activeRole].map((item) => <button type="button" className={"signup-choice" + (accountType === item.id ? " selected" : "")} onClick={() => { setAccountType(item.id); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
@@ -172,10 +174,12 @@ export function SignupPage() {
 
           {step === "account" && <form id="signup-final-form" className="signup-form" onSubmit={createAccount}>
             <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required autoComplete="name" /></label>
+            {role === "admin" && <label className="field-label">اسم المركز التعليمي<input className="input" value={centerName} onChange={(event) => setCenterName(event.target.value)} required placeholder="مثال: سنتر الفاتح التعليمي" /></label>}
             <label className="field-label">البريد الإلكتروني<input className="input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
             <label className="field-label">كلمة المرور<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
             <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
           </form>}
+          </div>
 
           {error && <div className="inline-notice error-notice signup-error" role="alert">{error}</div>}
           <div className="signup-actions">{stepIndex > 0 && <button type="button" className="button secondary" onClick={back}>رجوع</button>}{step === "account" ? <button className="button primary" type="submit" form="signup-final-form">إنشاء الحساب والدخول<span className="ms" aria-hidden="true">arrow_back</span></button> : <button type="button" className="button primary" onClick={next}>متابعة<span className="ms" aria-hidden="true">arrow_back</span></button>}</div>

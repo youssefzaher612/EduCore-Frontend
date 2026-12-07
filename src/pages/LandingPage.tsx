@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const features = [
@@ -8,6 +9,27 @@ const features = [
 ];
 
 export function LandingPage() {
+  useEffect(() => {
+    const root = document.querySelector(".public-site");
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const targets = root.querySelectorAll(".public-section-heading, .public-feature, .role-chips span, .public-ai, .public-footer");
+    root.classList.add("reveal-ready");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    targets.forEach((target, index) => {
+      (target as HTMLElement).style.setProperty("--reveal-delay", `${Math.min(index % 4, 3) * 70}ms`);
+      target.classList.add("public-reveal");
+      observer.observe(target);
+    });
+    return () => { observer.disconnect(); root.classList.remove("reveal-ready"); };
+  }, []);
+
   return <div className="public-site" dir="rtl">
     <header className="public-header">
       <Link to="/" className="public-brand"><span className="logo-mark">E</span><span><b>EduCore</b><small>التعليم أوضح</small></span></Link>

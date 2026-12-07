@@ -10,6 +10,7 @@ export type User = {
   backendRole?: string;
   permissions?: string[];
   tenantId?: string | null;
+  tenantName?: string | null;
   accountType?: string;
   preferences?: string[];
 };

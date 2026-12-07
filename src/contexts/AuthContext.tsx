@@ -11,7 +11,7 @@ type AuthContextValue = {
   user: User | null;
   loginPreview: (role: Role) => void;
   loginManagedPreview: (username: string, password: string) => Promise<void>;
-  registerPreview: (fullName: string, email: string, role: Role, accountType: string, preferences: string[]) => void;
+  registerPreview: (fullName: string, email: string, role: Role, accountType: string, preferences: string[], tenantName?: string) => void;
   loginApi: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   loading: boolean;
@@ -21,7 +21,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 const demoProfiles: Record<Role, Omit<User, "role" | "roleLabel">> = {
-  admin: { id: "demo-owner", name: "أ/ يوسف عبد المنعم", email: "teacher@educore.local" },
+  admin: { id: "demo-owner", name: "أ/ يوسف عبد المنعم", email: "teacher@educore.local", tenantName: "سنتر الفاتح التعليمي" },
   teacher: { id: "demo-teacher", name: "أ/ سامح نصر", email: "chem@educore.local", subject: "كيمياء" },
   student: { id: "demo-student", name: "يوسف أحمد عبد الرحمن", email: "student@educore.local" },
   secretary: { id: "demo-secretary", name: "أ/ منى ناصر", email: "secretary@educore.local" },
@@ -49,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       backendRole: session.role,
       permissions: session.permissions,
       tenantId: session.activeTenantId,
+      tenantName: session.activeTenantName,
     };
   };
 
@@ -91,7 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         accountType: account.role === "student" ? "center_student" : "center_secretary",
       });
     },
-    registerPreview: (fullName, email, role, accountType, preferences) => setUser({
+    registerPreview: (fullName, email, role, accountType, preferences, tenantName) => setUser({
       id: `preview-${crypto.randomUUID()}`,
       name: fullName,
       email,
@@ -99,6 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       roleLabel: roleLabels[role],
       accountType,
       preferences,
+      tenantName: tenantName || null,
       ...(role === "teacher" || role === "solo" ? { subject: "" } : {}),
     }),
     loginApi: async (email, password) => {

@@ -14,7 +14,7 @@ export function AppShell() {
   return (
     <div className="app-shell">
       <aside className="sidebar">
-        <div className="brand"><LogoMark /><div><b>EduCore</b><span>سنتر الفاتح التعليمي</span></div></div>
+        <div className="brand"><LogoMark /><div><b>EduCore</b><span>{user.tenantName || "سنتر الفاتح التعليمي"}</span></div></div>
         <div className="role-pill">{user.roleLabel}</div>
         <nav className="side-nav" aria-label="القائمة الرئيسية">
           {items.map((item) => (
