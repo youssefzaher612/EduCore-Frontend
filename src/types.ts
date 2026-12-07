@@ -10,6 +10,8 @@ export type User = {
   backendRole?: string;
   permissions?: string[];
   tenantId?: string | null;
+  accountType?: string;
+  preferences?: string[];
 };
 
 export type NavItem = {

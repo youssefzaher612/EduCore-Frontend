@@ -4,69 +4,183 @@ import { useApiAuthentication, useAuth } from "../contexts/AuthContext";
 import { authService } from "../services";
 import type { Role } from "../types";
 
-const roles: { id: Role; label: string }[] = [
-  { id: "student", label: "طالب" },
-  { id: "teacher", label: "مدرس" },
-  { id: "secretary", label: "سكرتيرة" },
-  { id: "admin", label: "مدير السنتر" },
-  { id: "solo", label: "معلم مستقل" },
+type SignupStep = "role" | "accountType" | "features" | "account";
+
+const roleChoices: { id: Role; title: string; description: string; icon: string }[] = [
+  { id: "student", title: "طالب", description: "مذاكرة ومحتوى واختبارات", icon: "school" },
+  { id: "teacher", title: "مدرس", description: "إدارة مجموعات وشرح ومتابعة", icon: "co_present" },
+  { id: "secretary", title: "سكرتير / استقبال", description: "تحصيل وتنظيم ومتابعة", icon: "support_agent" },
+  { id: "admin", title: "إدارة مركز تعليمي", description: "إشراف على المركز والفريق", icon: "domain" },
 ];
 
-export function SignupPage() {
-  const { registerPreview } = useAuth();
-  const navigate = useNavigate();
+const accountTypes: Record<Role, { id: string; title: string; description: string; icon: string }[]> = {
+  student: [
+    { id: "center_student", title: "طالب في مركز تعليمي", description: "تابع مجموعاتك ومواعيدك ومحتوى المدرسين.", icon: "domain" },
+    { id: "independent_student", title: "طالب مستقل", description: "استخدم مساحة للمذاكرة والمراجعة الذاتية.", icon: "person" },
+  ],
+  teacher: [
+    { id: "center_teacher", title: "مدرس في مركز تعليمي", description: "اشتغل مع مركز ومجموعاته وطلابه.", icon: "domain" },
+    { id: "independent_teacher", title: "مدرس مستقل", description: "أدر مجموعاتك ومحتواك بنفسك.", icon: "person" },
+  ],
+  solo: [
+    { id: "center_teacher", title: "مدرس في مركز تعليمي", description: "اشتغل مع مركز ومجموعاته وطلابه.", icon: "domain" },
+    { id: "independent_teacher", title: "مدرس مستقل", description: "أدر مجموعاتك ومحتواك بنفسك.", icon: "person" },
+  ],
+  secretary: [
+    { id: "reception", title: "استقبال وتنظيم", description: "تابع المجموعات والحضور وطلبات أولياء الأمور.", icon: "support_agent" },
+    { id: "collections", title: "تحصيل ومتابعة مالية", description: "سجّل التحصيلات وراجع اليومية.", icon: "payments" },
+  ],
+  admin: [
+    { id: "center_owner", title: "مالك مركز تعليمي", description: "أدر المركز والصلاحيات والتحصيل.", icon: "domain" },
+    { id: "center_manager", title: "مدير / مشرف", description: "تابع التشغيل والفريق والمجموعات.", icon: "manage_accounts" },
+  ],
+};
+
+const featureChoices: Record<Role, { id: string; title: string; description: string; icon: string }[]> = {
+  student: [
+    { id: "study_ai", title: "مساعد المذاكرة", description: "شرح ومراجعة للمقررات", icon: "auto_awesome" },
+    { id: "course_content", title: "المذكرات والفيديوهات", description: "محتوى المواد في مكان واحد", icon: "menu_book" },
+    { id: "exams", title: "الامتحانات", description: "حل ومتابعة الاختبارات", icon: "quiz" },
+  ],
+  teacher: [
+    { id: "groups", title: "المجموعات والطلاب", description: "تنظيم الفصول ومتابعة الطلاب", icon: "groups" },
+    { id: "content", title: "رفع المحتوى", description: "مذكرات وملفات وفيديوهات", icon: "cloud_upload" },
+    { id: "exams", title: "الامتحانات والنتائج", description: "إنشاء ومراجعة الامتحانات", icon: "quiz" },
+    { id: "ai", title: "أدوات EduCore AI", description: "مساعدة في إعداد المحتوى", icon: "auto_awesome" },
+  ],
+  solo: [
+    { id: "groups", title: "المجموعات والطلاب", description: "تنظيم الفصول ومتابعة الطلاب", icon: "groups" },
+    { id: "content", title: "رفع المحتوى", description: "مذكرات وملفات وفيديوهات", icon: "cloud_upload" },
+    { id: "exams", title: "الامتحانات والنتائج", description: "إنشاء ومراجعة الامتحانات", icon: "quiz" },
+    { id: "ai", title: "أدوات EduCore AI", description: "مساعدة في إعداد المحتوى", icon: "auto_awesome" },
+  ],
+  secretary: [
+    { id: "collection", title: "التحصيل", description: "تسجيل ومراجعة المدفوعات", icon: "payments" },
+    { id: "journal", title: "اليومية", description: "متابعة عمليات اليوم", icon: "receipt_long" },
+    { id: "parents", title: "أولياء الأمور", description: "متابعة الرسائل والطلبات", icon: "forum" },
+    { id: "groups", title: "المجموعات", description: "الاطلاع على المواعيد والقوائم", icon: "groups" },
+  ],
+  admin: [
+    { id: "staff", title: "الفريق والصلاحيات", description: "إدارة العاملين والأدوار", icon: "badge" },
+    { id: "groups", title: "المجموعات", description: "إدارة الفصول والمواعيد", icon: "groups" },
+    { id: "collection", title: "التحصيل والتقارير", description: "متابعة الإيرادات والمدفوعات", icon: "payments" },
+    { id: "ai", title: "أدوات EduCore AI", description: "مساندة التدريس والتعلّم", icon: "auto_awesome" },
+  ],
+};
+
+const stepTitles: Record<SignupStep, string> = {
+  role: "اختيار الدور", accountType: "نوع المساحة", features: "المميزات", account: "بيانات الحساب",
+};
+
+function InvitationSignup() {
+  const [token, setToken] = useState("");
   const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [role, setRole] = useState<Role>("student");
-  const [invitationToken, setInvitationToken] = useState("");
   const [error, setError] = useState("");
   const [created, setCreated] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (password !== confirmPassword) {
-      setError("كلمتا المرور مش متطابقتين.");
-      return;
+    if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
+    try {
+      await authService.acceptInvitation(token, fullName, password);
+      setCreated(true);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "تعذر تفعيل الحساب.");
     }
-    if (useApiAuthentication) {
-      try {
-        await authService.acceptInvitation(invitationToken, fullName, password);
-        setCreated(true);
-      } catch (cause) {
-        setError(cause instanceof Error ? cause.message : "تعذر تفعيل الحساب.");
-      }
-      return;
-    }
-    registerPreview(fullName.trim(), email.trim(), role);
+  };
+
+  if (created) return <div className="signup-success"><span className="success-mark ms" aria-hidden="true">check_circle</span><h2>تم تفعيل حسابك</h2><p>تقدر دلوقتي تسجّل الدخول بالبريد وكلمة المرور.</p><Link className="button primary full" to="/login">اذهب لتسجيل الدخول</Link></div>;
+
+  return <>
+    <div className="login-heading"><span className="eyebrow">تفعيل الحساب</span><h2>كمّل بيانات دعوتك</h2><p>الـAPI الحالي بيفعّل الحسابات اللي وصلها دعوة من المركز.</p></div>
+    <form className="signup-form" onSubmit={submit}>
+      <label className="field-label">رمز الدعوة<input className="input" value={token} onChange={(event) => setToken(event.target.value)} required /></label>
+      <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required autoComplete="name" /></label>
+      <label className="field-label">كلمة المرور<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
+      <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
+      {error && <div className="inline-notice error-notice" role="alert">{error}</div>}
+      <button className="button primary full" type="submit">تفعيل الحساب</button>
+    </form>
+    <p className="auth-switch">عندك حساب بالفعل؟ <Link to="/login">سجّل الدخول</Link></p>
+  </>;
+}
+
+export function SignupPage() {
+  const { registerPreview } = useAuth();
+  const navigate = useNavigate();
+  const [step, setStep] = useState<SignupStep>("role");
+  const [role, setRole] = useState<Role | null>(null);
+  const [accountType, setAccountType] = useState("");
+  const [features, setFeatures] = useState<string[]>([]);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+
+  const activeRole = role || "student";
+  const currentFeatures = featureChoices[activeRole];
+  const stepOrder: SignupStep[] = ["role", "accountType", "features", "account"];
+  const stepIndex = stepOrder.indexOf(step);
+
+  const next = () => {
+    setError("");
+    if (step === "role" && !role) { setError("اختار الدور اللي هتستخدم EduCore من خلاله."); return; }
+    if (step === "accountType" && !accountType) { setError("اختار نوع المساحة المناسب لك."); return; }
+    if (step === "features" && features.length === 0) { setError("اختار ميزة واحدة على الأقل عشان نجهز مساحتك."); return; }
+    setStep(stepOrder[Math.min(stepIndex + 1, stepOrder.length - 1)]);
+  };
+
+  const back = () => {
+    setError("");
+    setStep(stepOrder[Math.max(stepIndex - 1, 0)]);
+  };
+
+  const toggleFeature = (id: string) => {
+    setFeatures((selected) => selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  };
+
+  const createAccount = (event: FormEvent) => {
+    event.preventDefault();
+    setError("");
+    if (password !== confirmPassword) { setError("كلمتا المرور مش متطابقتين."); return; }
+    const finalRole: Role = role === "teacher" && accountType === "independent_teacher" ? "solo" : activeRole;
+    registerPreview(fullName.trim(), email.trim(), finalRole, accountType, features);
     navigate("/app/home");
   };
+
+  const activeRoleLabel = roleChoices.find((item) => item.id === role)?.title || "";
 
   return (
     <div className="login-layout">
       <section className="login-story">
         <div className="brand large"><div className="logo-mark">E</div><div><b>EduCore</b><span>التعليم أوضح</span></div></div>
-        <div className="story-copy"><span className="eyebrow">مساحة جديدة للتعلّم</span><h1>ابدأ رحلتك<br />مع EduCore.</h1><p>أنشئ حسابك وادخل لمساحتك التعليمية.</p></div>
-        <div className="story-foot"><span className="ms" aria-hidden="true">person_add</span> حساب واحد لمساحتك التعليمية</div>
+        <div className="story-copy"><span className="eyebrow">مساحة تناسب دورك</span><h1>اختار مساحتك،<br />خطوة بخطوة.</h1><p>هنظبط تجربة EduCore حسب دورك وطريقة استخدامك.</p></div>
+        <div className="story-foot"><span className="ms" aria-hidden="true">person_add</span> إعداد سريع لمساحتك التعليمية</div>
       </section>
       <section className="login-panel signup-panel">
-        {created ? <div className="signup-success"><span className="success-mark ms" aria-hidden="true">check_circle</span><h2>تم تفعيل حسابك</h2><p>تقدر دلوقتي تسجّل الدخول بالبريد وكلمة المرور.</p><Link className="button primary full" to="/login">اذهب لتسجيل الدخول</Link></div> : <>
-          <div className="login-heading"><span className="eyebrow">إنشاء حساب</span><h2>{useApiAuthentication ? "فعّل حسابك" : "حساب جديد"}</h2><p>{useApiAuthentication ? "أدخل بيانات الدعوة التي وصلتك لإكمال التسجيل." : "املأ بياناتك عشان تدخل للمعاينة بحسابك."}</p></div>
-          <form className="signup-form" onSubmit={submit}>
-            {useApiAuthentication && <label className="field-label">رمز الدعوة<input className="input" value={invitationToken} onChange={(event) => setInvitationToken(event.target.value)} required autoComplete="one-time-code" /></label>}
+        {useApiAuthentication ? <InvitationSignup /> : <>
+          <div className="signup-stepper" aria-label="خطوات إنشاء الحساب">{stepOrder.map((item, index) => <div className={"signup-step-marker" + (index === stepIndex ? " active" : "") + (index < stepIndex ? " complete" : "")} key={item}><span>{index + 1}</span><small>{stepTitles[item]}</small></div>)}</div>
+          <div className="login-heading signup-heading"><span className="eyebrow">الخطوة {stepIndex + 1} من {stepOrder.length}</span><h2>{step === "role" ? "هتستخدم EduCore بصفتك إيه؟" : step === "accountType" ? `إعداد مساحة ${activeRoleLabel}` : step === "features" ? "إيه اللي محتاجه في مساحتك؟" : "بيانات حسابك"}</h2><p>{step === "role" ? "اختار الدور الأقرب لاستخدامك." : step === "accountType" ? "اختار نوع العمل أو الدراسة عشان نخصص المساحة." : step === "features" ? "اختار ميزة واحدة أو أكتر. تقدر تغير اختياراتك بعدين." : "آخر خطوة، وبعدها تقدر تدخل لمساحتك."}</p></div>
+
+          {step === "role" && <div className="signup-choice-list">{roleChoices.map((item) => <button type="button" className={"signup-choice" + (role === item.id ? " selected" : "")} onClick={() => { setRole(item.id); setAccountType(""); setFeatures([]); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
+
+          {step === "accountType" && <div className="signup-choice-list">{accountTypes[activeRole].map((item) => <button type="button" className={"signup-choice" + (accountType === item.id ? " selected" : "")} onClick={() => { setAccountType(item.id); setError(""); }} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-radio" /></button>)}</div>}
+
+          {step === "features" && <div className="signup-feature-list">{currentFeatures.map((item) => { const selected = features.includes(item.id); return <button type="button" className={"signup-feature" + (selected ? " selected" : "")} onClick={() => toggleFeature(item.id)} key={item.id}><span className="signup-choice-icon ms" aria-hidden="true">{item.icon}</span><span className="signup-choice-copy"><b>{item.title}</b><small>{item.description}</small></span><span className="signup-check ms" aria-hidden="true">{selected ? "check_box" : "check_box_outline_blank"}</span></button>; })}</div>}
+
+          {step === "account" && <form id="signup-final-form" className="signup-form" onSubmit={createAccount}>
             <label className="field-label">الاسم بالكامل<input className="input" value={fullName} onChange={(event) => setFullName(event.target.value)} required autoComplete="name" /></label>
-            {!useApiAuthentication && <>
-              <label className="field-label">البريد الإلكتروني<input className="input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
-              <label className="field-label">هتستخدم EduCore بصفتك<select className="input" value={role} onChange={(event) => setRole(event.target.value as Role)}>{roles.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}</select></label>
-            </>}
+            <label className="field-label">البريد الإلكتروني<input className="input" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="email" /></label>
             <label className="field-label">كلمة المرور<input className="input" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
             <label className="field-label">تأكيد كلمة المرور<input className="input" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={8} autoComplete="new-password" /></label>
-            {error && <div className="inline-notice error-notice" role="alert">{error}</div>}
-            {!useApiAuthentication && <p className="signup-preview-note">حساب معاينة مؤقت؛ مفيش بيانات هتتبعت أو تتخزن على خادم.</p>}
-            <button className="button primary full" type="submit">{useApiAuthentication ? "تفعيل الحساب" : "إنشاء حساب ودخول"}<span className="ms" aria-hidden="true">arrow_back</span></button>
-          </form>
+          </form>}
+
+          {error && <div className="inline-notice error-notice signup-error" role="alert">{error}</div>}
+          <div className="signup-actions">{stepIndex > 0 && <button type="button" className="button secondary" onClick={back}>رجوع</button>}{step === "account" ? <button className="button primary" type="submit" form="signup-final-form">إنشاء الحساب والدخول<span className="ms" aria-hidden="true">arrow_back</span></button> : <button type="button" className="button primary" onClick={next}>متابعة<span className="ms" aria-hidden="true">arrow_back</span></button>}</div>
           <p className="auth-switch">عندك حساب بالفعل؟ <Link to="/login">سجّل الدخول</Link></p>
         </>}
       </section>
