@@ -34,6 +34,7 @@ export const navigation: Record<Role, NavItem[]> = {
     { id: "ai", label: "مساعد المذاكرة", icon: "auto_awesome" },
   ],
   secretary: [
+    { id: "home", label: "لوحة الاستقبال", icon: "dashboard" },
     { id: "collection", label: "تحصيل بأمر", icon: "payments" },
     { id: "journal", label: "يومية النهاردة", icon: "menu_book" },
     { id: "parents", label: "رسائل أولياء الأمور", icon: "phone_in_talk" },
