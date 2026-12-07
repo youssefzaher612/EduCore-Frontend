@@ -1,0 +1,125 @@
+import { useState, type FormEvent } from "react";
+import { PageHeader } from "../components/PageHeader";
+import type { Role } from "../types";
+
+type TabId = "chat" | "plan" | "quiz" | "draft" | "insights";
+type Message = { from: "student" | "assistant"; text: string; sources?: string[] };
+type Quiz = { topic: string; questions: string[] };
+type Draft = { subject: string; topic: string; questions: string[] };
+const icon = (name: string) => <span className="ms" aria-hidden="true">{name}</span>;
+
+function SourcePanel({ files, onFiles }: { files: File[]; onFiles: (files: File[]) => void }) {
+  return <section className="card source-panel">
+    <div className="section-heading"><div><h2>{icon("library_books")} مصادر المقرر</h2><p className="muted">الملفات اللي هتعتمد عليها تجربة المساعد</p></div><span className="source-count">{files.length}</span></div>
+    <label className="source-drop"><input type="file" accept=".pdf,.doc,.docx,.txt,.md" multiple onChange={(event) => onFiles([...files, ...Array.from(event.target.files || [])])} /><span className="source-drop-icon">{icon("cloud_upload")}</span><b>ارفع كتاب أو مذكرة</b><small>PDF · DOCX · TXT · عرض محلي فقط</small></label>
+    {files.length > 0 ? <div className="source-list">{files.map((file, index) => <div className="source-file" key={file.name + index}><span className="source-file-icon">{icon("description")}</span><span className="source-file-copy"><b>{file.name}</b><small>{(file.size / 1024).toFixed(0)} KB · ملف معاينة</small></span><button className="icon-button" aria-label={"إزالة " + file.name} onClick={() => onFiles(files.filter((_, fileIndex) => fileIndex !== index))}>{icon("close")}</button></div>)}</div> : <div className="source-empty">مفيش مصادر مضافة لسه.</div>}
+    <div className="helper-note">{icon("info")} بعد الربط، الملفات هتترفع وتتعمل لها فهرسة عشان تظهر كمصادر داخل الإجابات.</div>
+  </section>;
+}
+
+function ChatTab({ role, files }: { role: Role; files: File[] }) {
+  const student = role === "student";
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [text, setText] = useState("");
+  const prompts = student ? ["لخّص لي درس من المذكرة", "اشرح الفكرة خطوة بخطوة", "اسألني سؤال مراجعة"] : ["اقترح طريقة لشرح الدرس", "لخّص أهم مفاهيم الوحدة", "اقترح نشاطًا للطلاب"];
+  const send = (event: FormEvent) => {
+    event.preventDefault();
+    if (!text.trim()) return;
+    const question = text.trim();
+    setMessages((current) => [...current, { from: "student", text: question }, {
+      from: "assistant",
+      text: files.length ? "هنا هتظهر إجابة EduCore AI اعتمادًا على محتوى المذكرة، مع المراجع ورقم الصفحة." : "ارفع مصدرًا دراسيًا أو اختاره بعد ربط خدمة EduCore AI عشان تكون الإجابة مرتبطة بالمقرر.",
+      sources: files.length ? [files[0].name, "صفحة من المصدر"] : [],
+    }]);
+    setText("");
+  };
+  return <section className="card chat-workspace">
+    <div className="chat-topline"><div><h2>{icon("forum")} {student ? "محادثة المذاكرة" : "مساعد المدرس"}</h2><p className="muted">محادثة تعليمية مبنية على مصادر المقرر</p></div><button className="button secondary compact" onClick={() => setMessages([])}>{icon("add")} محادثة جديدة</button></div>
+    <div className="chat-messages" aria-live="polite">
+      {messages.length === 0 ? <div className="chat-welcome"><div className="welcome-glyph">{icon("auto_awesome")}</div><b>{student ? "خلّي مذاكرتك أوضح" : "مساعدك في إعداد المحتوى"}</b><p>{student ? "اسأل عن فكرة في المذكرة أو ابدأ بأحد الاقتراحات." : "اسأل عن شرح درس أو طريقة تبسيط مفهوم لطلابك."}</p><div className="prompt-list">{prompts.map((prompt) => <button key={prompt} className="button outline compact" onClick={() => setText(prompt)}>{prompt}</button>)}</div></div> : messages.map((message, index) => <article className={"chat-message " + message.from} key={index}><div className="message-avatar">{message.from === "student" ? "أنت" : icon("auto_awesome")}</div><div className="message-body"><div className="message-name">{message.from === "student" ? "أنت" : "EduCore AI"}</div><div className="message-bubble">{message.text}</div>{message.sources && message.sources.length > 0 && <div className="citation-row">{message.sources.map((source) => <span className="citation-chip" key={source}>{icon("menu_book")} {source}</span>)}</div>}</div></article>)}
+    </div>
+    <form className="chat-composer" onSubmit={send}><label className="sr-only" htmlFor="chat-prompt">اكتب سؤالك</label><input id="chat-prompt" className="input" value={text} onChange={(event) => setText(event.target.value)} placeholder={student ? "اسأل عن درس أو فكرة من المقرر…" : "اسأل عن شرح أو محتوى دراسي…"} /><button className="send-button" type="submit" aria-label="إرسال السؤال">{icon("arrow_upward")}</button></form>
+    <div className="chat-disclaimer">{icon("info")} واجهة المحادثة جاهزة؛ الإجابات والمراجع هتظهر بعد ربط خدمة الـAI.</div>
+  </section>;
+}
+
+function StudyPlanTab() {
+  const [topic, setTopic] = useState("");
+  const [hours, setHours] = useState("4");
+  const [created, setCreated] = useState(false);
+  return <section className="card ai-tool-card"><div className="tool-heading"><span className="tool-glyph">{icon("calendar_month")}</span><div><h2>خطة مذاكرة شخصية</h2><p className="muted">وزّع وقتك على جلسات قصيرة للمراجعة والتطبيق.</p></div></div>
+    <form className="stack-form" onSubmit={(event) => { event.preventDefault(); setCreated(true); }}>
+      <label className="field-label">الموضوع الدراسي<input className="input" value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="مثال: الاتزان الكيميائي" required /></label>
+      <label className="field-label">ساعات المذاكرة أسبوعيًا<input className="input" type="number" min="1" max="40" value={hours} onChange={(event) => setHours(event.target.value)} required /></label>
+      <button className="button primary" type="submit">{icon("auto_awesome")} جهّز الخطة</button>
+    </form>
+    {created && <div className="generated-plan"><div className="generated-heading"><div><small>خطة معاينة</small><h3>مراجعة {topic}</h3></div><span className="status status-dark">{hours} ساعات / أسبوع</span></div>{[
+      ["فهم الأساسيات", "اقرأ المذكرة وحدد الأفكار الرئيسية."],
+      ["تطبيق ومراجعة", "حل أمثلة وأسئلة قصيرة على الموضوع."],
+      ["تثبيت المعلومات", "راجع النقاط الصعبة واختبر فهمك."],
+    ].map(([title, description], index) => <div className="plan-step" key={title}><span className="step-number">{index + 1}</span><div><b>{title}</b><p>{description}</p></div><span className="muted">جلسة {index + 1}</span></div>)}</div>}
+    <div className="helper-note">{icon("tips_and_updates")} بعد الربط، الخطة هتتخصص حسب تقدم الطالب ومحتوى المقرر.</div>
+  </section>;
+}
+
+function PracticeQuizTab() {
+  const [topic, setTopic] = useState("");
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [hint, setHint] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const createQuiz = (event: FormEvent) => {
+    event.preventDefault();
+    setQuiz({ topic, questions: ["الفكرة الأساسية في الدرس", "تطبيق الفكرة في مثال", "مقارنة بين مفهومين"] });
+    setAnswers({});
+    setHint(null);
+    setSubmitted(false);
+  };
+  return <section className="card ai-tool-card"><div className="tool-heading"><span className="tool-glyph">{icon("quiz")}</span><div><h2>اختبر نفسك</h2><p className="muted">اختبار قصير من محتوى الدرس، مع تلميحات تساعدك تفكر.</p></div></div>
+    <form className="quiz-create" onSubmit={createQuiz}><label className="field-label">موضوع الاختبار<input className="input" value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="اكتب موضوعًا من المقرر" required /></label><label className="field-label">عدد الأسئلة<select className="input"><option>٥ أسئلة</option><option>١٠ أسئلة</option><option>١٥ سؤالًا</option></select></label><button className="button primary" type="submit">{icon("auto_awesome")} أنشئ اختبارًا</button></form>
+    {quiz && <div className="generated-quiz"><div className="generated-heading"><div><small>اختبار معاينة</small><h3>{quiz.topic}</h3></div><span className="status">٣ أسئلة</span></div>{quiz.questions.map((question, index) => <article className="quiz-question" key={question}><div className="question-label"><span>{String(index + 1).padStart(2, "0")}</span><b>سؤال عن {question}</b></div><div className="answer-options">{["اختيار أول", "اختيار ثانٍ", "اختيار ثالث", "اختيار رابع"].map((answer, answerIndex) => <button type="button" className={"answer-option" + (answers[index] === answerIndex ? " chosen" : "")} onClick={() => setAnswers({ ...answers, [index]: answerIndex })} key={answer}><span className="radio-mark" />{answer}</button>)}</div><button className="hint-button" type="button" onClick={() => setHint(hint === index ? null : index)}>{icon("lightbulb")} اطلب تلميحًا</button>{hint === index && <div className="hint-box">ابدأ بمراجعة التعريف والمثال المرتبط بالموضوع في المذكرة.</div>}</article>)}{submitted ? <div className="inline-notice">{icon("check_circle")} تم تسليم الاختبار التجريبي. هتظهر النتيجة التفصيلية بعد ربط خدمة الـAI.</div> : <button className="button primary" onClick={() => setSubmitted(true)}>{icon("task_alt")} سلّم الاختبار</button>}</div>}
+    <div className="helper-note">{icon("verified_user")} التلميح يوجّه التفكير من غير ما يكشف الإجابة.</div>
+  </section>;
+}
+
+function TeacherDraftTab() {
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const generate = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const subject = String(form.get("subject"));
+    const topic = String(form.get("topic"));
+    const excerpt = String(form.get("excerpt") || "").trim();
+    setDraft({ subject, topic, questions: ["فهم الفكرة الرئيسية", "تطبيق على مثال من الدرس", excerpt ? "سؤال من المقتطف المضاف" : "تحليل مفهوم مرتبط بالموضوع"] });
+  };
+  return <div className="teacher-ai-grid"><section className="card ai-tool-card"><div className="tool-heading"><span className="tool-glyph">{icon("edit_note")}</span><div><h2>إنشاء مسودة امتحان</h2><p className="muted">حدد المادة والموضوع وأضف مقتطفًا للمساعدة في grounding.</p></div></div>
+    <form className="stack-form" onSubmit={generate}><div className="form-pair"><label className="field-label">المادة<input className="input" name="subject" placeholder="مثال: الكيمياء" required /></label><label className="field-label">موضوع الامتحان<input className="input" name="topic" placeholder="مثال: الاتزان الكيميائي" required /></label></div><div className="form-pair"><label className="field-label">عدد الأسئلة<input className="input" name="count" type="number" min="1" max="20" defaultValue="5" /></label><label className="field-label">الدرجة الكلية<input className="input" name="marks" type="number" min="1" defaultValue="10" /></label></div><label className="field-label">مقتطف من المذكرة<textarea className="input textarea" name="excerpt" placeholder="ألصق فقرة من الدرس لبناء أسئلة مرتبطة بالمحتوى." /></label><button className="button primary" type="submit">{icon("auto_awesome")} كوّن مسودة</button></form>
+  </section><section className="card draft-preview"><div className="section-heading"><div><h2>معاينة المسودة</h2><p className="muted">راجع الأسئلة قبل الاعتماد والنشر.</p></div>{draft && <span className="status status-warn">مسودة</span>}</div>{draft ? <><div className="draft-title"><small>{draft.subject}</small><h3>{draft.topic}</h3></div>{draft.questions.map((question, index) => <div className="draft-question" key={question}><b>{index + 1}. {question}</b><span>سؤال مقترح · الإجابة النموذجية للمدرس</span></div>)}<div className="helper-note">{icon("fact_check")} المسودة لا تُنشر قبل مراجعة المدرس.</div></> : <div className="empty-state">{icon("description")}<b>المسودة هتظهر هنا</b><span>املأ بيانات الامتحان لعرض شكل المراجعة.</span></div>}</section></div>;
+}
+
+function InsightsTab() {
+  return <section className="card insight-empty"><div className="tool-glyph">{icon("query_stats")}</div><h2>رؤى أداء الطلاب</h2><p>بعد ربط بيانات الامتحانات، هتظهر الموضوعات اللي محتاجة مراجعة ومؤشرات تقدم المجموعة.</p><div className="insight-placeholders"><span /><span /><span /></div><small>لوحة معاينة · لا توجد بيانات فعلية</small></section>;
+}
+
+export function AIAssistantPage({ role }: { role: Role }) {
+  const student = role === "student";
+  const [tab, setTab] = useState<TabId>("chat");
+  const [files, setFiles] = useState<File[]>([]);
+  const tabs: { id: TabId; label: string; icon: string }[] = student
+    ? [{ id: "chat", label: "مساعد المذاكرة", icon: "forum" }, { id: "plan", label: "خطة مذاكرة", icon: "calendar_month" }, { id: "quiz", label: "اختبر نفسك", icon: "quiz" }]
+    : [{ id: "chat", label: "مساعد المدرس", icon: "forum" }, { id: "draft", label: "مسودة امتحان", icon: "edit_note" }, { id: "insights", label: "رؤى الطلاب", icon: "insights" }];
+  return <div className="ai-page">
+    <PageHeader title={student ? "مساعد المذاكرة" : "مساعد المدرس"} description={student ? "اسأل من محتوى المقرر، جهّز خطة، وراجع نفسك باختبار قصير." : "محادثة للمحتوى الدراسي ومسودات امتحانات قابلة للمراجعة."} action={<span className="preview-label">{icon("science")} معاينة الواجهة</span>} />
+    <div className="ai-intro"><span className="ai-status-dot" /><div><b>EduCore AI</b><small>مصادر المقرر · شرح · مراجعة</small></div><span className="grounded-badge">{icon("menu_book")} إجابات مرتبطة بالمقرر</span></div>
+    <div className="ai-workspace-grid">
+      <div className="ai-main-column"><div className="ai-tabs" role="tablist">{tabs.map((item) => <button key={item.id} className={"ai-tab" + (tab === item.id ? " active" : "")} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{icon(item.icon)}{item.label}</button>)}</div>
+        {tab === "chat" && <ChatTab role={role} files={files} />}
+        {tab === "plan" && <StudyPlanTab />}
+        {tab === "quiz" && <PracticeQuizTab />}
+        {tab === "draft" && <TeacherDraftTab />}
+        {tab === "insights" && <InsightsTab />}
+      </div>
+      <aside className="ai-side-column"><SourcePanel files={files} onFiles={setFiles} /><section className="card ai-guidance"><span className="guidance-icon">{icon(student ? "tips_and_updates" : "fact_check")}</span><h2>{student ? "تعلّم من غير ما تحفظ" : "المراجعة تحت سيطرتك"}</h2><p>{student ? "مساعد المذاكرة يشرح المفاهيم من مصادر المقرر، والتلميحات تساعدك توصل للإجابة بنفسك." : "الأسئلة الناتجة تفضل مسودة لحد ما تراجع الصياغة والإجابات والمحتوى المرجعي."}</p></section></aside>
+    </div>
+  </div>;
+}

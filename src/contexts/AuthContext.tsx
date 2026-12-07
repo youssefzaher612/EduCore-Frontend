@@ -1,0 +1,98 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { Role, User } from "../types";
+import { roleLabels } from "../data/navigation";
+import { ApiError, authService } from "../services";
+import type { Session } from "../services/api-types";
+
+export const useApiAuthentication = import.meta.env.VITE_AUTH_MODE === "api";
+
+type AuthContextValue = {
+  user: User | null;
+  loginPreview: (role: Role) => void;
+  loginApi: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  loading: boolean;
+  error: string | null;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+const demoProfiles: Record<Role, Omit<User, "role" | "roleLabel">> = {
+  admin: { id: "demo-owner", name: "أ/ يوسف عبد المنعم", email: "teacher@educore.local" },
+  teacher: { id: "demo-teacher", name: "أ/ سامح نصر", email: "chem@educore.local", subject: "كيمياء" },
+  student: { id: "demo-student", name: "يوسف أحمد عبد الرحمن", email: "student@educore.local" },
+  secretary: { id: "demo-secretary", name: "أ/ منى ناصر", email: "secretary@educore.local" },
+  solo: { id: "demo-solo", name: "أ/ هشام عادل", email: "solo@educore.local", subject: "رياضيات" },
+};
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(useApiAuthentication);
+  const [error, setError] = useState<string | null>(null);
+  const makeUser = (session: Session): User => {
+    const backendRole = session.role.toLowerCase();
+    const roleMap: Record<string, Role> = {
+      owner: "admin", admin: "admin", secretary: "secretary",
+      teacher: "teacher", student: "student", solo: "solo",
+    };
+    const role = roleMap[backendRole];
+    if (!role) throw new Error(`دور الحساب (${session.role || "غير محدد"}) غير مدعوم في واجهة EduCore الحالية.`);
+    return {
+      id: session.userId,
+      name: session.fullName,
+      email: session.email,
+      role,
+      roleLabel: roleLabels[role],
+      backendRole: session.role,
+      permissions: session.permissions,
+      tenantId: session.activeTenantId,
+    };
+  };
+
+  useEffect(() => {
+    if (!useApiAuthentication) return;
+    let active = true;
+    authService.session()
+      .then((session) => { if (active) setUser(makeUser(session)); })
+      .catch((cause: unknown) => {
+        if (!active) return;
+        if (!(cause instanceof ApiError) || cause.status !== 401) {
+          setError(cause instanceof Error ? cause.message : "تعذر استعادة جلسة الدخول.");
+        }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
+
+  const value = useMemo<AuthContextValue>(() => ({
+    user,
+    loading,
+    error,
+    loginPreview: (role) => setUser({ ...demoProfiles[role], role, roleLabel: roleLabels[role] }),
+    loginApi: async (email, password) => {
+      setError(null);
+      try {
+        const result = await authService.login(email, password);
+        setUser(makeUser(result.session));
+      } catch (cause) {
+        const message = cause instanceof Error ? cause.message : "تعذر تسجيل الدخول.";
+        setError(message);
+        throw cause;
+      }
+    },
+    logout: async () => {
+      setError(null);
+      if (useApiAuthentication) {
+        try { await authService.logout(); }
+        finally { setUser(null); }
+      } else setUser(null);
+    },
+  }), [user, loading, error]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
+  return context;
+}
