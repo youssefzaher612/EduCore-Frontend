@@ -12,6 +12,6 @@ export function WorkspacePage() {
   const allowed = navigation[user.role].some((item) => item.id === page);
   if (!allowed) return <Navigate to="/app/" replace />;
   if (page === "home") return <DashboardPage />;
-  if (page === "ai") return <AIAssistantPage role={user.role} />;
+  if (page === "ai") return <AIAssistantPage role={user.role} userId={user.id} />;
   return <RoleWorkspacePage role={user.role} page={page} />;
 }

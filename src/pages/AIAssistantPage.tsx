@@ -1,9 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { PageHeader } from "../components/PageHeader";
 import type { Role } from "../types";
 
 type TabId = "chat" | "plan" | "quiz" | "draft" | "insights";
 type Message = { from: "student" | "assistant"; text: string; sources?: string[] };
+type Conversation = { id: string; title: string; messages: Message[]; updatedAt: string };
 type Quiz = { topic: string; questions: string[] };
 type Draft = { subject: string; topic: string; questions: string[] };
 const icon = (name: string) => <span className="ms" aria-hidden="true">{name}</span>;
@@ -17,30 +18,69 @@ function SourcePanel({ files, onFiles }: { files: File[]; onFiles: (files: File[
   </section>;
 }
 
-function ChatTab({ role, files }: { role: Role; files: File[] }) {
+function readChatHistory(key: string): Conversation[] {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return [];
+    const parsed = JSON.parse(saved) as Conversation[];
+    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.id === "string" && Array.isArray(item.messages)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function ChatTab({ role, userId, files }: { role: Role; userId: string; files: File[] }) {
   const student = role === "student";
-  const [messages, setMessages] = useState<Message[]>([]);
+  const storageKey = `educore.ai.chats.${userId}.${role}`;
+  const [conversations, setConversations] = useState<Conversation[]>(() => readChatHistory(storageKey));
+  const [activeId, setActiveId] = useState(() => readChatHistory(storageKey)[0]?.id || crypto.randomUUID());
   const [text, setText] = useState("");
+  const activeConversation = conversations.find((conversation) => conversation.id === activeId);
+  const messages = activeConversation?.messages || [];
   const prompts = student ? ["لخّص لي درس من المذكرة", "اشرح الفكرة خطوة بخطوة", "اسألني سؤال مراجعة"] : ["اقترح طريقة لشرح الدرس", "لخّص أهم مفاهيم الوحدة", "اقترح نشاطًا للطلاب"];
+  useEffect(() => {
+    try { localStorage.setItem(storageKey, JSON.stringify(conversations)); } catch { /* local history is optional when browser storage is unavailable */ }
+  }, [storageKey, conversations]);
+
+  const startNewChat = () => {
+    setActiveId(crypto.randomUUID());
+    setText("");
+  };
+
   const send = (event: FormEvent) => {
     event.preventDefault();
     if (!text.trim()) return;
     const question = text.trim();
-    setMessages((current) => [...current, { from: "student", text: question }, {
+    const newMessages: Message[] = [{ from: "student", text: question }, {
       from: "assistant",
       text: files.length ? "هنا هتظهر إجابة EduCore AI اعتمادًا على محتوى المذكرة، مع المراجع ورقم الصفحة." : "ارفع مصدرًا دراسيًا أو اختاره بعد ربط خدمة EduCore AI عشان تكون الإجابة مرتبطة بالمقرر.",
       sources: files.length ? [files[0].name, "صفحة من المصدر"] : [],
-    }]);
+    }];
+    const questionTitle = question.length > 44 ? `${question.slice(0, 44)}…` : question;
+    setConversations((current) => {
+      const existing = current.find((conversation) => conversation.id === activeId);
+      const updated: Conversation = existing
+        ? { ...existing, messages: [...existing.messages, ...newMessages], updatedAt: new Date().toISOString() }
+        : { id: activeId, title: questionTitle, messages: newMessages, updatedAt: new Date().toISOString() };
+      return [updated, ...current.filter((conversation) => conversation.id !== activeId)];
+    });
     setText("");
   };
-  return <section className="card chat-workspace">
-    <div className="chat-topline"><div><h2>{icon("forum")} {student ? "محادثة المذاكرة" : "مساعد المدرس"}</h2><p className="muted">محادثة تعليمية مبنية على مصادر المقرر</p></div><button className="button secondary compact" onClick={() => setMessages([])}>{icon("add")} محادثة جديدة</button></div>
+  const formatChatTime = (value: string) => new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit" }).format(new Date(value));
+  return <div className="chat-history-layout">
+    <section className="card chat-workspace">
+    <div className="chat-topline"><div><h2>{icon("forum")} {student ? "محادثة المذاكرة" : "مساعد المدرس"}</h2><p className="muted">محادثة تعليمية مبنية على مصادر المقرر</p></div>{activeConversation && <span className="status">{formatChatTime(activeConversation.updatedAt)}</span>}</div>
     <div className="chat-messages" aria-live="polite">
       {messages.length === 0 ? <div className="chat-welcome"><div className="welcome-glyph">{icon("auto_awesome")}</div><b>{student ? "خلّي مذاكرتك أوضح" : "مساعدك في إعداد المحتوى"}</b><p>{student ? "اسأل عن فكرة في المذكرة أو ابدأ بأحد الاقتراحات." : "اسأل عن شرح درس أو طريقة تبسيط مفهوم لطلابك."}</p><div className="prompt-list">{prompts.map((prompt) => <button key={prompt} className="button outline compact" onClick={() => setText(prompt)}>{prompt}</button>)}</div></div> : messages.map((message, index) => <article className={"chat-message " + message.from} key={index}><div className="message-avatar">{message.from === "student" ? "أنت" : icon("auto_awesome")}</div><div className="message-body"><div className="message-name">{message.from === "student" ? "أنت" : "EduCore AI"}</div><div className="message-bubble">{message.text}</div>{message.sources && message.sources.length > 0 && <div className="citation-row">{message.sources.map((source) => <span className="citation-chip" key={source}>{icon("menu_book")} {source}</span>)}</div>}</div></article>)}
     </div>
     <form className="chat-composer" onSubmit={send}><label className="sr-only" htmlFor="chat-prompt">اكتب سؤالك</label><input id="chat-prompt" className="input" value={text} onChange={(event) => setText(event.target.value)} placeholder={student ? "اسأل عن درس أو فكرة من المقرر…" : "اسأل عن شرح أو محتوى دراسي…"} /><button className="send-button" type="submit" aria-label="إرسال السؤال">{icon("arrow_upward")}</button></form>
-    <div className="chat-disclaimer">{icon("info")} واجهة المحادثة جاهزة؛ الإجابات والمراجع هتظهر بعد ربط خدمة الـAI.</div>
-  </section>;
+    <div className="chat-disclaimer">{icon("info")} المحادثات محفوظة على هذا الجهاز؛ ربط سجل سحابي يحتاج خدمة المحادثات بالباك إند.</div>
+    </section>
+    <aside className="card chat-history-panel" aria-label="المحادثات السابقة">
+      <div className="chat-history-heading"><div><h2>محادثاتك</h2><p className="muted">{conversations.length} محادثة محفوظة</p></div><button className="icon-button" type="button" aria-label="محادثة جديدة" title="محادثة جديدة" onClick={startNewChat}>{icon("add")}</button></div>
+      {conversations.length === 0 ? <div className="chat-history-empty">{icon("forum")}<span>لسه مفيش محادثات محفوظة.</span><small>ابدأ محادثة جديدة وهتظهر هنا.</small></div> : <div className="chat-history-list">{conversations.map((conversation) => <button className={"chat-history-item" + (activeId === conversation.id ? " active" : "")} type="button" key={conversation.id} onClick={() => { setActiveId(conversation.id); setText(""); }}><span className="chat-history-item-icon ms" aria-hidden="true">forum</span><span className="chat-history-item-copy"><b>{conversation.title || "محادثة جديدة"}</b><small>{formatChatTime(conversation.updatedAt)}</small></span></button>)}</div>}
+    </aside>
+  </div>;
 }
 
 function StudyPlanTab() {
@@ -101,7 +141,7 @@ function InsightsTab() {
   return <section className="card insight-empty"><div className="tool-glyph">{icon("query_stats")}</div><h2>رؤى أداء الطلاب</h2><p>بعد ربط بيانات الامتحانات، هتظهر الموضوعات اللي محتاجة مراجعة ومؤشرات تقدم المجموعة.</p><div className="insight-placeholders"><span /><span /><span /></div><small>لوحة معاينة · لا توجد بيانات فعلية</small></section>;
 }
 
-export function AIAssistantPage({ role }: { role: Role }) {
+export function AIAssistantPage({ role, userId }: { role: Role; userId: string }) {
   const student = role === "student";
   const [tab, setTab] = useState<TabId>("chat");
   const [files, setFiles] = useState<File[]>([]);
@@ -113,7 +153,7 @@ export function AIAssistantPage({ role }: { role: Role }) {
     <div className="ai-intro"><span className="ai-status-dot" /><div><b>EduCore AI</b><small>مصادر المقرر · شرح · مراجعة</small></div><span className="grounded-badge">{icon("menu_book")} إجابات مرتبطة بالمقرر</span></div>
     <div className="ai-workspace-grid">
       <div className="ai-main-column"><div className="ai-tabs" role="tablist">{tabs.map((item) => <button key={item.id} className={"ai-tab" + (tab === item.id ? " active" : "")} role="tab" aria-selected={tab === item.id} onClick={() => setTab(item.id)}>{icon(item.icon)}{item.label}</button>)}</div>
-        {tab === "chat" && <ChatTab role={role} files={files} />}
+        {tab === "chat" && <ChatTab key={`${userId}:${role}`} role={role} userId={userId} files={files} />}
         {tab === "plan" && <StudyPlanTab />}
         {tab === "quiz" && <PracticeQuizTab />}
         {tab === "draft" && <TeacherDraftTab />}
